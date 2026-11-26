@@ -217,7 +217,7 @@ export class CommitteeService {
     const [call] = await this.db.select({ workflow: calls.workflow }).from(calls).where(eq(calls.id, app.callId));
     const s = await this.summary(ctx, applicationId);
     const min = call?.workflow.minReviewers ?? 2;
-    if (s.submittedCount < min) throw Errors.validation(`حداقل ${min} ارزیابی ارسال‌شده لازم است (اکنون ${s.submittedCount})`);
+    if (s.submittedCount < Math.max(1, min)) throw Errors.validation(`حداقل ${Math.max(1, min)} ارزیابی ارسال‌شده لازم است (اکنون ${s.submittedCount})`);
     const updated = await this.apps.transition(ctx, applicationId, 'scored', note);
     await this.db.update(applications).set({ finalScore: String(s.average) }).where(and(eq(applications.id, applicationId), eq(applications.tenantId, ctx.tenantId)));
     await audit(this.db, { tenantId: ctx.tenantId, actorId: ctx.userId, action: 'evaluation.finalize', entity: 'applications', entityId: applicationId, after: { finalScore: s.average, reviewers: s.submittedCount }, ip: ctx.ip });

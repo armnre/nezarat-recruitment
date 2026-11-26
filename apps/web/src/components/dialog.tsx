@@ -1,16 +1,21 @@
 import * as D from '@radix-ui/react-dialog';
-import { X } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
+import { Button } from './ui';
 
-export function Dialog({ open, onOpenChange, title, children }: { open: boolean; onOpenChange: (v: boolean) => void; title: string; children: React.ReactNode }) {
+export function Dialog({ open, onOpenChange, title, description, children, wide }: { open: boolean; onOpenChange: (v: boolean) => void; title: string; description?: string; children: React.ReactNode; wide?: boolean }) {
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-40 bg-foreground/40" />
+        <D.Overlay className="animate-fade fixed inset-0 z-40 bg-foreground/45 backdrop-blur-[2px]" />
         <D.Content dir="rtl" aria-describedby={undefined}
-          className="fixed inset-x-0 bottom-0 z-50 max-h-[92vh] overflow-y-auto rounded-t-xl bg-card p-5 shadow-xl sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl">
-          <div className="mb-4 flex items-center justify-between">
-            <D.Title className="text-lg font-bold">{title}</D.Title>
-            <D.Close className="rounded-md p-1 hover:bg-muted" aria-label="بستن"><X className="h-5 w-5" /></D.Close>
+          className={`animate-in fixed inset-x-0 bottom-0 z-50 max-h-[92vh] overflow-y-auto rounded-t-2xl border bg-card p-5 shadow-elevated sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6 ${wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'}`}>
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted sm:hidden" />
+          <div className="mb-5 flex items-start justify-between gap-4">
+            <div>
+              <D.Title className="text-lg font-bold">{title}</D.Title>
+              {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+            </div>
+            <D.Close className="-m-1 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" aria-label="بستن"><X className="h-5 w-5" /></D.Close>
           </div>
           {children}
         </D.Content>
@@ -19,16 +24,24 @@ export function Dialog({ open, onOpenChange, title, children }: { open: boolean;
   );
 }
 
-export function ConfirmDialog({ open, onOpenChange, title, description, confirmText = 'تأیید', onConfirm, loading }: {
-  open: boolean; onOpenChange: (v: boolean) => void; title: string; description: string; confirmText?: string; onConfirm: () => void; loading?: boolean;
+export function ConfirmDialog({ open, onOpenChange, title, description, confirmText = 'تأیید', onConfirm, loading, tone = 'destructive' }: {
+  open: boolean; onOpenChange: (v: boolean) => void; title: string; description: string; confirmText?: string; onConfirm: () => void; loading?: boolean; tone?: 'destructive' | 'default';
 }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={title}>
-      <p className="text-sm text-muted-foreground">{description}</p>
-      <div className="mt-6 flex justify-end gap-2">
-        <button className="h-10 rounded-md border px-4 hover:bg-muted" onClick={() => onOpenChange(false)}>انصراف</button>
-        <button disabled={loading} className="h-10 rounded-md bg-destructive px-4 text-destructive-foreground disabled:opacity-50" onClick={onConfirm}>{confirmText}</button>
-      </div>
-    </Dialog>
+    <D.Root open={open} onOpenChange={onOpenChange}>
+      <D.Portal>
+        <D.Overlay className="animate-fade fixed inset-0 z-40 bg-foreground/45 backdrop-blur-[2px]" />
+        <D.Content dir="rtl" aria-describedby={undefined} className="animate-in fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border bg-card p-6 shadow-elevated">
+          <div className="flex gap-4">
+            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${tone === 'destructive' ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary'}`}><AlertTriangle className="h-5 w-5" /></div>
+            <div><D.Title className="text-lg font-bold">{title}</D.Title><p className="mt-1.5 text-sm leading-7 text-muted-foreground">{description}</p></div>
+          </div>
+          <div className="mt-6 flex justify-end gap-2">
+            <Button variant="outline" onClick={() => onOpenChange(false)}>انصراف</Button>
+            <Button variant={tone === 'destructive' ? 'destructive' : 'default'} loading={loading} onClick={onConfirm}>{confirmText}</Button>
+          </div>
+        </D.Content>
+      </D.Portal>
+    </D.Root>
   );
 }

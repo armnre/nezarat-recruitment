@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { RESUME_LABELS, RESUME_SECTIONS } from '@nezarat/shared';
 import { Download, FileText } from 'lucide-react';
-import { cn, fa, fileSize, jDate } from '../../lib/format';
+import { fa, fileSize, jDate } from '../../lib/format';
 import type { Dossier } from '../../lib/types';
-import { Card, CardContent } from '../../components/ui';
+import { Card, CardContent, EmptyState, Segmented } from '../../components/ui';
 import { RESUME_FIELDS } from '../applicant/resumeFields';
 
 const MARITAL: Record<string, string> = { single: 'مجرد', married: 'متأهل', other: 'سایر' };
@@ -26,10 +26,8 @@ export function DossierView({ d }: { d: Dossier }) {
   const p = d.profile;
   return (
     <Card>
-      <div className="flex gap-1 border-b p-2">
-        {([['profile', 'مشخصات'], ['resume', 'رزومهٔ علمی'], ['docs', `مدارک (${fa(d.documents.length)})`]] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} className={cn('rounded-md px-3 py-2 text-sm', tab === k ? 'bg-secondary font-medium' : 'text-muted-foreground hover:bg-muted')}>{l}</button>
-        ))}
+      <div className="overflow-x-auto border-b p-3">
+        <Segmented value={tab} onChange={setTab} options={[['profile', 'مشخصات'], ['resume', 'رزومهٔ علمی'], ['docs', `مدارک (${fa(d.documents.length)})`]] as const} />
       </div>
       <CardContent className="pt-4">
         {tab === 'profile' && (
@@ -48,7 +46,7 @@ export function DossierView({ d }: { d: Dossier }) {
                   {!items.length ? <p className="text-sm text-muted-foreground">موردی ثبت نشده است.</p> : (
                     <div className="space-y-2">
                       {items.map((it) => (
-                        <div key={it.id} className="rounded-md border bg-muted/30 p-3 text-sm">
+                        <div key={it.id} className="space-y-1 rounded-lg border bg-muted/30 p-3 text-sm leading-7">
                           {RESUME_FIELDS[s].map((f) => { const v = display(f, it[f.name]); return v ? <div key={f.name} className="flex gap-2"><span className="shrink-0 text-muted-foreground">{f.label}:</span><span dir={f.ltr ? 'ltr' : undefined}>{v}</span></div> : null; })}
                         </div>
                       ))}
@@ -61,9 +59,9 @@ export function DossierView({ d }: { d: Dossier }) {
         )}
         {tab === 'docs' && (
           <div className="space-y-2">
-            {!d.documents.length && <p className="text-sm text-muted-foreground">مدرکی بارگذاری نشده است.</p>}
+            {!d.documents.length && <EmptyState icon={FileText} title="مدرکی بارگذاری نشده است" />}
             {d.documents.map((doc) => (
-              <a key={doc.id} href={`/api/v1/documents/${doc.id}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-md border p-3 text-sm hover:bg-muted">
+              <a key={doc.id} href={`/api/v1/documents/${doc.id}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-lg border p-3 text-sm transition-colors hover:border-primary/40 hover:bg-muted/50">
                 <FileText className="h-5 w-5 text-primary" /><div className="min-w-0 flex-1"><div className="truncate font-medium">{doc.originalName}</div><div className="text-xs text-muted-foreground">{fileSize(doc.size)} · {jDate(doc.createdAt)}</div></div><Download className="h-4 w-4 text-muted-foreground" />
               </a>
             ))}

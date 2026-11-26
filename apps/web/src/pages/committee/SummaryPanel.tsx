@@ -8,6 +8,7 @@ import type { Dossier, Summary } from '../../lib/types';
 import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Skeleton, Textarea } from '../../components/ui';
 import { ConfirmDialog, Dialog } from '../../components/dialog';
 import { AssignDialog } from './AssignDialog';
+import { toast } from '../../components/toast';
 
 export function SummaryPanel({ d }: { d: Dossier }) {
   const id = d.application.id;
@@ -21,7 +22,7 @@ export function SummaryPanel({ d }: { d: Dossier }) {
   const refresh = () => ['summary', 'queue', 'dossier', 'members'].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
   const onError = (e: unknown) => setErr(e instanceof ApiError ? e.message : 'خطا');
   const del = useMutation({ mutationFn: (aid: string) => api(`/committee/assignments/${aid}`, { method: 'DELETE' }), onSuccess: () => { setRemove(null); refresh(); }, onError: (e) => { setRemove(null); onError(e); } });
-  const finalize = useMutation({ mutationFn: () => api(`/committee/applications/${id}/finalize`, { method: 'POST', body: { note: note || undefined } }), onSuccess: () => { setFin(false); setErr(''); refresh(); }, onError: (e) => { setFin(false); onError(e); } });
+  const finalize = useMutation({ mutationFn: () => api(`/committee/applications/${id}/finalize`, { method: 'POST', body: { note: note || undefined } }), onSuccess: () => { setFin(false); setErr(''); refresh(); toast.success('امتیاز نهایی کمیته ثبت شد'); }, onError: (e) => { setFin(false); onError(e); } });
 
   if (s.isLoading || !s.data) return <Skeleton className="h-64" />;
   const sum = s.data;

@@ -7,6 +7,7 @@ import { cn, fa, jDate } from '../../lib/format';
 import type { Dossier } from '../../lib/types';
 import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Input, Textarea } from '../../components/ui';
 import { ConfirmDialog } from '../../components/dialog';
+import { toast } from '../../components/toast';
 
 export function EvaluationForm({ d }: { d: Dossier }) {
   const qc = useQueryClient();
@@ -28,7 +29,7 @@ export function EvaluationForm({ d }: { d: Dossier }) {
   const save = useMutation({
     mutationFn: (submit: boolean) => api(`/committee/assignments/${mine.assignment.id}/evaluation`, { method: 'PUT', body: {
       scores: filled.map((x) => ({ criterionId: x.c.id, score: x.n })), comment: comment || null, recommendation: rec || null, submit } }),
-    onSuccess: (_, submit) => { setErr(''); setConfirm(false); setOk(submit ? 'ارزیابی نهایی ارسال شد' : 'پیش‌نویس ذخیره شد'); qc.invalidateQueries({ queryKey: ['dossier', d.application.id] }); qc.invalidateQueries({ queryKey: ['assignments'] }); },
+    onSuccess: (_, submit) => { setErr(''); setConfirm(false); setOk(''); toast.success(submit ? 'ارزیابی نهایی ارسال شد' : 'پیش‌نویس ذخیره شد'); qc.invalidateQueries({ queryKey: ['dossier', d.application.id] }); qc.invalidateQueries({ queryKey: ['assignments'] }); },
     onError: (e) => { setConfirm(false); setOk(''); setErr(e instanceof ApiError ? e.message : 'خطا در ذخیره'); },
   });
   const disabled = locked || !reviewable;
@@ -56,7 +57,7 @@ export function EvaluationForm({ d }: { d: Dossier }) {
           })}
         </div>
         {invalid.length > 0 && <p className="text-xs text-destructive">امتیاز باید بین صفر و سقف هر معیار باشد.</p>}
-        <div className="flex items-center justify-between rounded-md bg-secondary px-3 py-2"><span className="text-sm">امتیاز وزنی (از ۱۰۰)</span><span className="text-xl font-bold text-primary">{fa(total)}</span></div>
+        <div className="rounded-xl bg-gradient-to-l from-primary to-primary/85 p-4 text-primary-foreground"><div className="flex items-center justify-between"><span className="text-sm opacity-85">امتیاز وزنی (از ۱۰۰)</span><span className="text-3xl font-bold tabular-nums">{fa(total)}</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-accent transition-all" style={{ width: `${Math.min(100, total)}%` }} /></div><div className="mt-1.5 text-xs opacity-75">{fa(filled.length)} از {fa(d.criteria.length)} معیار امتیازدهی شده</div></div>
         <div>
           <div className="mb-2 text-sm font-medium">پیشنهاد نهایی</div>
           <div className="grid grid-cols-2 gap-2">
@@ -73,7 +74,7 @@ export function EvaluationForm({ d }: { d: Dossier }) {
           </div>
         )}
       </CardContent>
-      <ConfirmDialog open={confirm} onOpenChange={setConfirm} title="ارسال نهایی ارزیابی" description="پس از ارسال، امکان ویرایش امتیازها و نظر وجود ندارد. ادامه می‌دهید؟" confirmText="ارسال" loading={save.isPending} onConfirm={() => save.mutate(true)} />
+      <ConfirmDialog open={confirm} onOpenChange={setConfirm} title="ارسال نهایی ارزیابی" description="پس از ارسال، امکان ویرایش امتیازها و نظر وجود ندارد. ادامه می‌دهید؟" confirmText="ارسال" tone="default" loading={save.isPending} onConfirm={() => save.mutate(true)} />
     </Card>
   );
 }

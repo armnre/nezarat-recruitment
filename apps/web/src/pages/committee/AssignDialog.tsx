@@ -6,6 +6,7 @@ import type { CommitteeMember } from '../../lib/types';
 import { Alert, Button, Field } from '../../components/ui';
 import { Dialog } from '../../components/dialog';
 import { JalaliDateInput } from '../../components/JalaliDateInput';
+import { toast } from '../../components/toast';
 
 export function AssignDialog({ applicationId, exclude, open, onOpenChange }: { applicationId: string; exclude: string[]; open: boolean; onOpenChange: (v: boolean) => void }) {
   const qc = useQueryClient();
@@ -15,7 +16,7 @@ export function AssignDialog({ applicationId, exclude, open, onOpenChange }: { a
   const [err, setErr] = useState('');
   const m = useMutation({
     mutationFn: () => api(`/committee/applications/${applicationId}/assignments`, { method: 'POST', body: { memberIds: sel, dueAt: due } }),
-    onSuccess: () => { setSel([]); setErr(''); onOpenChange(false); ['summary', 'queue', 'dossier', 'members'].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); },
+    onSuccess: () => { toast.success('داوران تخصیص یافتند'); setSel([]); setErr(''); onOpenChange(false); ['summary', 'queue', 'dossier', 'members'].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); },
     onError: (e) => setErr(e instanceof ApiError ? e.message : 'خطا'),
   });
   const list = (members.data ?? []).filter((x) => !exclude.includes(x.id));

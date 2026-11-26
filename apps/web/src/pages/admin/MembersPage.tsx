@@ -8,6 +8,7 @@ import type { AdminMember } from '../../lib/types';
 import { Alert, Button, Card, Field, Input, Select, Skeleton } from '../../components/ui';
 import { Dialog } from '../../components/dialog';
 import { PageTitle } from '../applicant/ApplicantLayout';
+import { toast } from '../../components/toast';
 
 function AddMember({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const qc = useQueryClient();
@@ -15,7 +16,7 @@ function AddMember({ open, onOpenChange }: { open: boolean; onOpenChange: (v: bo
   const [err, setErr] = useState('');
   const m = useMutation({
     mutationFn: (b: unknown) => api('/admin/members', { method: 'POST', body: b }),
-    onSuccess: () => { setF({ fullName: '', mobile: '', role: 'committee_member', specialization: '' }); setErr(''); onOpenChange(false); qc.invalidateQueries({ queryKey: ['admin-members'] }); },
+    onSuccess: () => { toast.success('عضو جدید افزوده شد'); setF({ fullName: '', mobile: '', role: 'committee_member', specialization: '' }); setErr(''); onOpenChange(false); qc.invalidateQueries({ queryKey: ['admin-members'] }); },
     onError: (e) => setErr(e instanceof ApiError ? e.message : 'خطا'),
   });
   const submit = () => {
@@ -45,7 +46,7 @@ export default function MembersPage() {
   const [err, setErr] = useState('');
   const upd = useMutation({
     mutationFn: ({ id, ...b }: { id: string; active?: boolean; role?: string }) => api(`/admin/members/${id}`, { method: 'PATCH', body: b }),
-    onSuccess: () => { setErr(''); qc.invalidateQueries({ queryKey: ['admin-members'] }); },
+    onSuccess: () => { setErr(''); toast.success('اطلاعات عضو به‌روزرسانی شد'); qc.invalidateQueries({ queryKey: ['admin-members'] }); },
     onError: (e) => setErr(e instanceof ApiError ? e.message : 'خطا'),
   });
   const rows = (data ?? []).filter((m) => !q || `${m.fullName} ${m.mobile}`.includes(q.trim()));
@@ -57,16 +58,16 @@ export default function MembersPage() {
       {isLoading ? <Skeleton className="h-64" /> : (
         <Card className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-sm">
-            <thead className="border-b bg-muted/40 text-xs text-muted-foreground"><tr><th className="p-3 text-right font-medium">نام</th><th className="p-3 font-medium">موبایل</th><th className="p-3 font-medium">نقش</th><th className="p-3 font-medium">باز / انجام‌شده</th><th className="p-3 font-medium">وضعیت</th></tr></thead>
+            <thead className="border-b bg-muted/50 text-xs text-muted-foreground"><tr><th className="px-4 py-3 text-right font-medium">نام</th><th className="px-4 py-3 font-medium">موبایل</th><th className="px-4 py-3 font-medium">نقش</th><th className="px-4 py-3 font-medium">باز / انجام‌شده</th><th className="px-4 py-3 font-medium">وضعیت</th></tr></thead>
             <tbody>
               {!rows.length && <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">عضوی ثبت نشده است</td></tr>}
               {rows.map((m) => (
                 <tr key={m.id} className={cn('border-b last:border-0', !m.active && 'text-muted-foreground')}>
-                  <td className="p-3"><div className="font-medium">{m.fullName || '—'}</div>{m.specialization && <div className="text-xs text-muted-foreground">{m.specialization}</div>}</td>
-                  <td className="p-3 text-center" dir="ltr">{fa(m.mobile ?? '')}</td>
-                  <td className="p-3 text-center"><Select className="h-8 w-32 text-xs" disabled={!m.active} value={m.isChair ? 'committee_chair' : 'committee_member'} onChange={(e) => upd.mutate({ id: m.id, role: e.target.value })}><option value="committee_member">عضو</option><option value="committee_chair">رئیس</option></Select></td>
-                  <td className="p-3 text-center">{fa(m.openCount)} / {fa(m.doneCount)}</td>
-                  <td className="p-3 text-center"><Button size="sm" variant={m.active ? 'outline' : 'secondary'} onClick={() => upd.mutate({ id: m.id, active: !m.active })}>{m.active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</Button></td>
+                  <td className="px-4 py-3.5"><div className="font-medium">{m.fullName || '—'}</div>{m.specialization && <div className="text-xs text-muted-foreground">{m.specialization}</div>}</td>
+                  <td className="px-4 py-3.5 text-center" dir="ltr">{fa(m.mobile ?? '')}</td>
+                  <td className="px-4 py-3.5 text-center"><Select className="h-8 w-32 text-xs" disabled={!m.active} value={m.isChair ? 'committee_chair' : 'committee_member'} onChange={(e) => upd.mutate({ id: m.id, role: e.target.value })}><option value="committee_member">عضو</option><option value="committee_chair">رئیس</option></Select></td>
+                  <td className="px-4 py-3.5 text-center">{fa(m.openCount)} / {fa(m.doneCount)}</td>
+                  <td className="px-4 py-3.5 text-center"><Button size="sm" variant={m.active ? 'outline' : 'secondary'} onClick={() => upd.mutate({ id: m.id, active: !m.active })}>{m.active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</Button></td>
                 </tr>
               ))}
             </tbody>

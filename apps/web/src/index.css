@@ -23,30 +23,67 @@
 
 @layer base {
   :root {
-    --background: 40 33% 97%;
-    --foreground: 170 30% 12%;
+    /* رسمی و دانشگاهی: سبز-آبی تیره با تأکید طلایی */
+    --background: 210 20% 98%;
+    --foreground: 200 35% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 170 30% 12%;
-    --primary: 168 55% 24%;
-    --primary-foreground: 40 50% 97%;
-    --secondary: 165 25% 92%;
-    --secondary-foreground: 168 55% 20%;
-    --accent: 38 70% 54%;
-    --accent-foreground: 30 60% 14%;
-    --muted: 40 20% 93%;
-    --muted-foreground: 170 10% 40%;
-    --destructive: 0 68% 46%;
+    --card-foreground: 200 35% 11%;
+    --primary: 184 62% 22%;
+    --primary-foreground: 45 40% 98%;
+    --secondary: 182 30% 94%;
+    --secondary-foreground: 184 62% 18%;
+    --accent: 40 78% 52%;
+    --accent-foreground: 30 60% 13%;
+    --muted: 210 18% 95%;
+    --muted-foreground: 205 12% 42%;
+    --destructive: 356 70% 47%;
     --destructive-foreground: 0 0% 100%;
-    --success: 150 60% 32%;
-    --warning: 34 90% 45%;
-    --border: 40 15% 86%;
-    --input: 40 15% 82%;
-    --ring: 168 55% 30%;
+    --success: 152 58% 32%;
+    --warning: 32 92% 42%;
+    --info: 208 70% 42%;
+    --border: 210 16% 89%;
+    --input: 210 14% 84%;
+    --ring: 184 62% 30%;
+    --sidebar: 188 48% 13%;
+    --sidebar-foreground: 185 20% 86%;
     --radius: 0.75rem;
-    --shadow-card: 0 1px 2px hsl(170 30% 12% / 0.04), 0 4px 16px hsl(170 30% 12% / 0.05);
+    --shadow-card: 0 1px 2px hsl(200 35% 11% / 0.04), 0 2px 10px hsl(200 35% 11% / 0.04);
+    --shadow-elevated: 0 4px 12px hsl(200 35% 11% / 0.06), 0 18px 40px hsl(200 35% 11% / 0.10);
   }
   * { @apply border-border; }
-  html { font-feature-settings: 'ss01'; }
-  body { @apply bg-background text-foreground font-sans antialiased; }
+  html { font-feature-settings: 'ss01'; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-background text-foreground font-sans antialiased; text-rendering: optimizeLegibility; }
   input[dir='ltr'] { text-align: left; }
+  ::selection { background: hsl(var(--primary) / 0.15); }
+  :focus-visible { outline: none; }
+  * { scrollbar-width: thin; scrollbar-color: hsl(var(--input)) transparent; }
+  h1, h2, h3 { letter-spacing: -0.01em; }
+}
+
+@layer components {
+  .table-base { @apply w-full text-sm; }
+  .table-base thead { @apply bg-muted/60 text-xs text-muted-foreground; }
+  .table-base th { @apply whitespace-nowrap px-4 py-3 text-right font-medium; }
+  .table-base td { @apply px-4 py-3 align-middle; }
+  .table-base tbody tr { @apply border-t transition-colors; }
+  .table-base tbody tr.row-link { @apply cursor-pointer hover:bg-secondary/50; }
+  .bg-grid {
+    background-image: linear-gradient(hsl(var(--primary-foreground) / 0.06) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--primary-foreground) / 0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+}
+
+@layer utilities {
+  .animate-in { animation: enter 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .animate-fade { animation: fade 0.18s ease-out both; }
+  @keyframes enter { from { opacity: 0; transform: translateY(6px) scale(0.99); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+}
+
+@layer components {
+  .data-table { @apply w-full text-sm; }
+  .data-table thead { @apply bg-muted/50 text-xs text-muted-foreground; }
+  .data-table th { @apply whitespace-nowrap px-4 py-3 text-right font-medium; }
+  .data-table td { @apply px-4 py-3 align-middle; }
+  .data-table tbody tr { @apply border-t transition-colors hover:bg-muted/40; }
 }

@@ -5,6 +5,7 @@ import { Alert, Button, Field, Input, Select } from '../../components/ui';
 import { Dialog } from '../../components/dialog';
 import { JalaliDateInput } from '../../components/JalaliDateInput';
 import type { TenantRow } from './types';
+import { toast } from '../../components/toast';
 
 export default function TenantDialog({ tenant, onClose }: { tenant: TenantRow | null; onClose: () => void }) {
   const qc = useQueryClient();
@@ -18,7 +19,7 @@ export default function TenantDialog({ tenant, onClose }: { tenant: TenantRow | 
       method: tenant ? 'PUT' : 'POST',
       body: { ...f, hostname: f.hostname.trim() || null, subscriptionEndsAt: f.subscriptionEndsAt ? `${f.subscriptionEndsAt}T23:59:59+03:30` : null },
     }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['platform-tenants'] }); onClose(); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['platform-tenants'] }); toast.success('اطلاعات دانشگاه ذخیره شد'); onClose(); },
   });
   return (
     <Dialog open onOpenChange={(v) => !v && onClose()} title={tenant ? 'ویرایش دانشگاه' : 'دانشگاه جدید'}>

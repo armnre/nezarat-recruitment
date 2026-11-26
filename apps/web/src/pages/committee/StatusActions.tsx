@@ -6,6 +6,7 @@ import { jDate } from '../../lib/format';
 import type { Dossier, HistoryRow } from '../../lib/types';
 import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Textarea } from '../../components/ui';
 import { Dialog } from '../../components/dialog';
+import { toast } from '../../components/toast';
 
 /** Staff status moves. «scored» goes through the committee finalize flow, so it's not offered here. */
 const STAFF_MOVES: ApplicationStatus[] = ['screening', 'incomplete', 'committee_review', 'interview', 'accepted', 'reserve', 'rejected'];
@@ -21,7 +22,7 @@ export function StatusActions({ d }: { d: Dossier }) {
   const moves = STAFF_MOVES.filter((s) => canTransition(d.application.status, s, { interview: d.call.workflow.interview }));
   const m = useMutation({
     mutationFn: () => api(`/applications/${id}/status`, { method: 'POST', body: { to, note: note || undefined } }),
-    onSuccess: () => { setTo(null); setNote(''); setErr(''); ['dossier', 'history', 'applications', 'queue', 'admin-stats'].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); },
+    onSuccess: () => { toast.success(`وضعیت پرونده به «${to ? STATUS_LABELS_FA[to] : ''}» تغییر کرد`); setTo(null); setNote(''); setErr(''); ['dossier', 'history', 'applications', 'queue', 'admin-stats'].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); },
     onError: (e) => setErr(e instanceof ApiError ? e.message : 'خطا'),
   });
   return (

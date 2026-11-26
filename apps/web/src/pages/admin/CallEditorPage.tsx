@@ -8,6 +8,7 @@ import { cn, fa } from '../../lib/format';
 import type { AdminCall, OrgFaculty } from '../../lib/types';
 import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Field, Input, Select, Skeleton, Textarea } from '../../components/ui';
 import { JalaliDateInput } from '../../components/JalaliDateInput';
+import { toast } from '../../components/toast';
 
 const MIME_LABEL: Record<string, string> = { 'application/pdf': 'PDF', 'image/jpeg': 'JPG', 'image/png': 'PNG' };
 type Doc = CallInput['requiredDocuments'][number];
@@ -40,7 +41,7 @@ export default function CallEditorPage() {
 
   const save = useMutation({
     mutationFn: (body: CallInput) => api<AdminCall>(isNew ? '/admin/calls' : `/admin/calls/${id}`, { method: isNew ? 'POST' : 'PUT', body }),
-    onSuccess: (c) => { setErr(''); setOk('تغییرات ذخیره شد'); qc.invalidateQueries({ queryKey: ['admin-calls'] }); qc.setQueryData(['admin-call', c.id], c); if (isNew) nav(`/admin/calls/${c.id}`, { replace: true }); },
+    onSuccess: (c) => { setErr(''); setOk(''); toast.success('فراخوان ذخیره شد'); qc.invalidateQueries({ queryKey: ['admin-calls'] }); qc.setQueryData(['admin-call', c.id], c); if (isNew) nav(`/admin/calls/${c.id}`, { replace: true }); },
     onError: (e) => { setOk(''); setErr(e instanceof ApiError ? e.message : 'خطا در ذخیره'); },
   });
 

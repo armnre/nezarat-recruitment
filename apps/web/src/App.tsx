@@ -1,34 +1,41 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useMe } from './lib/auth';
 import LoginPage from './pages/LoginPage';
-import ApplicantLayout from './pages/applicant/ApplicantLayout';
-import DashboardPage from './pages/applicant/DashboardPage';
-import ProfilePage from './pages/applicant/ProfilePage';
-import ResumePage from './pages/applicant/ResumePage';
-import CallsPage from './pages/applicant/CallsPage';
-import CallDetailPage from './pages/applicant/CallDetailPage';
-import ApplicationPage from './pages/applicant/ApplicationPage';
+const ApplicantLayout = lazy(() => import('./pages/applicant/ApplicantLayout'));
+const DashboardPage = lazy(() => import('./pages/applicant/DashboardPage'));
+const ProfilePage = lazy(() => import('./pages/applicant/ProfilePage'));
+const ResumePage = lazy(() => import('./pages/applicant/ResumePage'));
+const CallsPage = lazy(() => import('./pages/applicant/CallsPage'));
+const CallDetailPage = lazy(() => import('./pages/applicant/CallDetailPage'));
+const ApplicationPage = lazy(() => import('./pages/applicant/ApplicationPage'));
 import CommitteeLayout, { canManage } from './pages/committee/CommitteeLayout';
-import AssignmentsPage from './pages/committee/AssignmentsPage';
-import DossierPage from './pages/committee/DossierPage';
-import QueuePage from './pages/committee/QueuePage';
-import AdminLayout from './pages/admin/AdminLayout';
-import AdminDashboard from './pages/admin/AdminDashboard';
-import CallsAdminPage from './pages/admin/CallsAdminPage';
-import CallEditorPage from './pages/admin/CallEditorPage';
-import ApplicationsAdminPage from './pages/admin/ApplicationsAdminPage';
-import MembersPage from './pages/admin/MembersPage';
-import OrgPage from './pages/admin/OrgPage';
-import ReportsPage from './pages/admin/ReportsPage';
-import TemplatesPage from './pages/admin/TemplatesPage';
-import PlatformLayout from './pages/platform/PlatformLayout';
-import TenantsPage from './pages/platform/TenantsPage';
-import PlatformUsersPage from './pages/platform/PlatformUsersPage';
-import PerformancePage from './pages/platform/PerformancePage';
+const AssignmentsPage = lazy(() => import('./pages/committee/AssignmentsPage'));
+const DossierPage = lazy(() => import('./pages/committee/DossierPage'));
+const QueuePage = lazy(() => import('./pages/committee/QueuePage'));
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const CallsAdminPage = lazy(() => import('./pages/admin/CallsAdminPage'));
+const CallEditorPage = lazy(() => import('./pages/admin/CallEditorPage'));
+const ApplicationsAdminPage = lazy(() => import('./pages/admin/ApplicationsAdminPage'));
+const MembersPage = lazy(() => import('./pages/admin/MembersPage'));
+const OrgPage = lazy(() => import('./pages/admin/OrgPage'));
+const ReportsPage = lazy(() => import('./pages/admin/ReportsPage'));
+const TemplatesPage = lazy(() => import('./pages/admin/TemplatesPage'));
+const PlatformLayout = lazy(() => import('./pages/platform/PlatformLayout'));
+const TenantsPage = lazy(() => import('./pages/platform/TenantsPage'));
+const PlatformUsersPage = lazy(() => import('./pages/platform/PlatformUsersPage'));
+const PerformancePage = lazy(() => import('./pages/platform/PerformancePage'));
+import { GraduationCap } from 'lucide-react';
 import { Skeleton } from './components/ui';
 
 function FullPageLoader() {
-  return <div className="container max-w-4xl space-y-4 py-10"><Skeleton className="h-10 w-48" /><Skeleton className="h-40" /><Skeleton className="h-40" /></div>;
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4">
+      <div className="flex h-14 w-14 animate-pulse items-center justify-center rounded-2xl bg-primary text-primary-foreground"><GraduationCap className="h-8 w-8" /></div>
+      <Skeleton className="h-2 w-32" />
+    </div>
+  );
 }
 
 /** Sends each role to its home panel. */
@@ -55,6 +62,7 @@ export default function App() {
   const { isLoading } = useMe();
   if (isLoading) return <FullPageLoader />;
   return (
+    <Suspense fallback={<FullPageLoader />}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/applicant" element={<RequireRole role="applicant"><ApplicantLayout /></RequireRole>}>
@@ -77,6 +85,7 @@ export default function App() {
         <Route path="applications" element={<ApplicationsAdminPage />} />
         <Route path="applications/:id" element={<DossierPage />} />
         <Route path="members" element={<MembersPage />} />
+        <Route path="committee" element={<QueuePage />} />
         <Route path="org" element={<OrgPage />} />
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="reports" element={<ReportsPage />} />
@@ -88,5 +97,6 @@ export default function App() {
       </Route>
       <Route path="*" element={<Home />} />
     </Routes>
+    </Suspense>
   );
 }

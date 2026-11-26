@@ -13,6 +13,7 @@ import { Alert, Button, Card, CardContent, Field, Input, Select, Skeleton, Texta
 import { JalaliDateInput } from '../../components/JalaliDateInput';
 import { PageTitle } from './ApplicantLayout';
 import { ResumeSectionEditor } from './ResumeSectionEditor';
+import { toast } from '../../components/toast';
 
 const STEPS = ['اطلاعات هویتی', 'سوابق تحصیلی', 'اطلاعات خانوادگی'];
 
@@ -30,11 +31,11 @@ export default function ProfilePage() {
         {STEPS.map((s, i) => (
           <li key={s}>
             <button disabled={i > done} onClick={() => setStep(i)}
-              className={cn('flex w-full items-center gap-2 rounded-md border p-3 text-right text-sm disabled:opacity-50', current === i ? 'border-primary bg-secondary' : 'bg-card')}>
-              <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold', done > i ? 'bg-success text-primary-foreground' : current === i ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
+              className={cn('flex w-full items-center gap-3 rounded-xl border p-3.5 text-right text-sm shadow-card transition-all disabled:cursor-not-allowed disabled:opacity-50', current === i ? 'border-primary bg-secondary/70 ring-1 ring-primary/20' : 'bg-card hover:border-primary/30')}>
+              <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold', done > i ? 'bg-success text-white' : current === i ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
                 {done > i ? <Check className="h-4 w-4" /> : fa(i + 1)}
               </span>
-              <span className="hidden sm:inline">{s}</span>
+              <span className="hidden sm:block"><span className="block text-[11px] text-muted-foreground">مرحلهٔ {fa(i + 1)}</span><span className="font-medium">{s}</span></span>
             </button>
           </li>
         ))}
@@ -53,7 +54,7 @@ function useSave<T>(path: string, onDone: () => void) {
   const [error, setError] = useState('');
   const m = useMutation({
     mutationFn: (body: T) => api(path, { method: path.endsWith('done') ? 'POST' : 'PUT', body }),
-    onSuccess: async () => { setError(''); await qc.invalidateQueries({ queryKey: ['profile'] }); qc.invalidateQueries({ queryKey: ['me'] }); onDone(); },
+    onSuccess: async () => { setError(''); toast.success('اطلاعات ذخیره شد'); await qc.invalidateQueries({ queryKey: ['profile'] }); qc.invalidateQueries({ queryKey: ['me'] }); onDone(); },
     onError: (e) => setError(e instanceof ApiError ? e.message : 'خطا در ذخیره'),
   });
   return { ...m, error };

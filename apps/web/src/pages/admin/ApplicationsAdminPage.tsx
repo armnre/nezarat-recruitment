@@ -32,19 +32,19 @@ export default function ApplicationsAdminPage() {
       {apps.isLoading ? <Skeleton className="h-64" /> : (
         <Card className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
-            <thead className="border-b bg-muted/40 text-xs text-muted-foreground"><tr>
-              <th className="p-3 text-right font-medium">متقاضی</th><th className="p-3 text-right font-medium">فراخوان</th><th className="p-3 font-medium">وضعیت</th>
-              <th className="p-3 font-medium"><button onClick={() => setSort('score')} className="inline-flex items-center gap-1">امتیاز<ArrowUpDown className="h-3 w-3" /></button></th>
-              <th className="p-3 font-medium"><button onClick={() => setSort('date')} className="inline-flex items-center gap-1">تاریخ ارسال<ArrowUpDown className="h-3 w-3" /></button></th>
+            <thead className="border-b bg-muted/50 text-xs text-muted-foreground"><tr>
+              <th className="px-4 py-3 text-right font-medium">متقاضی</th><th className="px-4 py-3 text-right font-medium">فراخوان</th><th className="px-4 py-3 font-medium">وضعیت</th>
+              <th className="px-4 py-3 font-medium"><button onClick={() => setSort('score')} className="inline-flex items-center gap-1">امتیاز<ArrowUpDown className="h-3 w-3" /></button></th>
+              <th className="px-4 py-3 font-medium"><button onClick={() => setSort('date')} className="inline-flex items-center gap-1">تاریخ ارسال<ArrowUpDown className="h-3 w-3" /></button></th>
             </tr></thead>
             <tbody>
               {!view.length && <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">پرونده‌ای یافت نشد</td></tr>}
               {view.map((a) => (
-                <tr key={a.id} onClick={() => nav(`/admin/applications/${a.id}`)} className="cursor-pointer border-b last:border-0 hover:bg-muted/40">
-                  <td className="p-3 font-medium">{a.applicantName || 'بدون نام'}</td><td className="p-3 text-muted-foreground">{a.callTitle}</td>
-                  <td className="p-3 text-center"><StatusBadge status={a.status} /></td>
-                  <td className="p-3 text-center font-bold">{a.finalScore ? fa(Number(a.finalScore)) : '—'}</td>
-                  <td className="p-3 text-center text-muted-foreground">{jDate(a.submittedAt)}</td>
+                <tr key={a.id} onClick={() => nav(`/admin/applications/${a.id}`)} className="cursor-pointer border-b transition-colors last:border-0 hover:bg-secondary/50">
+                  <td className="px-4 py-3.5 font-medium">{a.applicantName || 'بدون نام'}</td><td className="px-4 py-3.5 text-muted-foreground">{a.callTitle}</td>
+                  <td className="px-4 py-3.5 text-center"><StatusBadge status={a.status} /></td>
+                  <td className="px-4 py-3.5 text-center font-bold">{a.finalScore ? fa(Number(a.finalScore)) : '—'}</td>
+                  <td className="px-4 py-3.5 text-center text-muted-foreground">{jDate(a.submittedAt)}</td>
                 </tr>
               ))}
             </tbody>

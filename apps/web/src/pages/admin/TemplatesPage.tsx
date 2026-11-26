@@ -4,6 +4,7 @@ import { MessageSquare, Mail, RotateCcw } from 'lucide-react';
 import { api, ApiError } from '../../lib/api';
 import { Alert, Button, Card, CardContent, Field, Input, Skeleton, Textarea } from '../../components/ui';
 import { PageTitle } from '../applicant/ApplicantLayout';
+import { toast } from '../../components/toast';
 
 type Tpl = { id: string; key: string; channel: 'sms' | 'email'; subject: string | null; body: string; providerTemplate: string | null };
 type Resp = { keys: string[]; defaults: Record<string, { subject: string; body: string }>; custom: Tpl[] };
@@ -22,13 +23,13 @@ function Editor({ k, channel, data }: { k: string; channel: 'sms' | 'email'; dat
   const [body, setBody] = useState(custom?.body ?? def.body);
   const [providerTemplate, setPT] = useState(custom?.providerTemplate ?? '');
   const refresh = () => qc.invalidateQueries({ queryKey: ['templates'] });
-  const save = useMutation({ mutationFn: () => api('/admin/templates', { method: 'PUT', body: { key: k, channel, subject: channel === 'email' ? subject : null, body, providerTemplate: providerTemplate || null } }), onSuccess: refresh });
+  const save = useMutation({ mutationFn: () => api('/admin/templates', { method: 'PUT', body: { key: k, channel, subject: channel === 'email' ? subject : null, body, providerTemplate: providerTemplate || null } }), onSuccess: () => { refresh(); toast.success('قالب پیام ذخیره شد'); } });
   const reset = useMutation({ mutationFn: () => api(`/admin/templates/${custom!.id}`, { method: 'DELETE' }), onSuccess: () => { setSubject(def.subject); setBody(def.body); setPT(''); refresh(); } });
   const err = save.error ?? reset.error;
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
       {err && <Alert tone="error">{err instanceof ApiError ? err.message : 'خطا'}</Alert>}
-      {save.isSuccess && !save.isPending && <Alert tone="success">ذخیره شد</Alert>}
+      
       {channel === 'email' && <Field label="موضوع ایمیل"><Input value={subject} onChange={(e) => setSubject(e.target.value)} required /></Field>}
       <Field label="متن پیام" hint="متغیرها: {{tenant}} نام دانشگاه، {{statusLabel}} وضعیت پرونده"><Textarea rows={4} value={body} onChange={(e) => setBody(e.target.value)} required /></Field>
       {channel === 'sms' && <Field label="کد الگوی سرویس پیامک (اختیاری)" hint="برای ارسال با الگوی ثبت‌شده در پنل پیامک"><Input dir="ltr" value={providerTemplate} onChange={(e) => setPT(e.target.value)} /></Field>}
