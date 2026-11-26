@@ -1,3 +1,4 @@
+import { ResponsiveTable } from '../../components/ResponsiveTable';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Pencil, Plus, UserPlus } from 'lucide-react';
@@ -28,7 +29,7 @@ export default function TenantsPage() {
       <PageTitle title="دانشگاه‌ها و اشتراک" sub="افزودن دانشگاه جدید، دامنه، پلن و سقف‌های مصرف." action={<Button onClick={() => setEdit('new')}><Plus className="h-4 w-4" />دانشگاه جدید</Button>} />
       <Card className="overflow-x-auto">
         {q.isLoading ? <div className="p-5"><Skeleton className="h-48" /></div> : (
-          <table className="data-table min-w-[820px]">
+          <ResponsiveTable><table className="data-table min-w-[820px]">
             <thead><tr>
               <th>دانشگاه</th><th>دامنه</th><th>پلن</th>
               <th>متقاضی</th><th>فراخوان</th><th>پایان اشتراک</th><th>وضعیت</th><th />
@@ -51,7 +52,7 @@ export default function TenantsPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></ResponsiveTable>
         )}
       </Card>
       {edit && <TenantDialog tenant={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}

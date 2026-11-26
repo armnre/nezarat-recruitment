@@ -1,3 +1,4 @@
+import { ResponsiveTable } from '../../components/ResponsiveTable';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search } from 'lucide-react';
@@ -57,7 +58,7 @@ export default function MembersPage() {
       {err && <div className="mb-4"><Alert tone="error">{err}</Alert></div>}
       {isLoading ? <Skeleton className="h-64" /> : (
         <Card className="overflow-x-auto">
-          <table className="w-full min-w-[680px] text-sm">
+          <ResponsiveTable><table className="w-full min-w-[680px] text-sm">
             <thead className="border-b bg-muted/50 text-xs text-muted-foreground"><tr><th className="px-4 py-3 text-right font-medium">نام</th><th className="px-4 py-3 font-medium">موبایل</th><th className="px-4 py-3 font-medium">نقش</th><th className="px-4 py-3 font-medium">باز / انجام‌شده</th><th className="px-4 py-3 font-medium">وضعیت</th></tr></thead>
             <tbody>
               {!rows.length && <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">عضوی ثبت نشده است</td></tr>}
@@ -71,7 +72,7 @@ export default function MembersPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></ResponsiveTable>
         </Card>
       )}
       <AddMember open={open} onOpenChange={setOpen} />

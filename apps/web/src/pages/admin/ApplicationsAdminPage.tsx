@@ -1,3 +1,4 @@
+import { ResponsiveTable } from '../../components/ResponsiveTable';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -31,7 +32,7 @@ export default function ApplicationsAdminPage() {
       </div>
       {apps.isLoading ? <Skeleton className="h-64" /> : (
         <Card className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
+          <ResponsiveTable><table className="w-full min-w-[640px] text-sm">
             <thead className="border-b bg-muted/50 text-xs text-muted-foreground"><tr>
               <th className="px-4 py-3 text-right font-medium">متقاضی</th><th className="px-4 py-3 text-right font-medium">فراخوان</th><th className="px-4 py-3 font-medium">وضعیت</th>
               <th className="px-4 py-3 font-medium"><button onClick={() => setSort('score')} className="inline-flex items-center gap-1">امتیاز<ArrowUpDown className="h-3 w-3" /></button></th>
@@ -48,7 +49,7 @@ export default function ApplicationsAdminPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></ResponsiveTable>
           {rows.length > PER && (
             <div className="flex items-center justify-between border-t p-3 text-sm">
               <button disabled={!page} onClick={() => setPage((p) => p - 1)} className="rounded px-3 py-1 hover:bg-muted disabled:opacity-40">قبلی</button>

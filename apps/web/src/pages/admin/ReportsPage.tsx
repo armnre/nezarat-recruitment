@@ -1,3 +1,4 @@
+import { ResponsiveTable } from '../../components/ResponsiveTable';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { FileSpreadsheet, FileText, FileDown } from 'lucide-react';
@@ -44,7 +45,7 @@ export default function ReportsPage() {
           <Select className="w-44" value={entity} onChange={(e) => { setEntity(e.target.value); setPage(0); }}>{ENTITIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></CardHeader>
         <CardContent className="overflow-x-auto p-0">
           {logs.isLoading ? <div className="p-5"><Skeleton className="h-48" /></div> : (
-            <table className="data-table min-w-[680px]">
+            <ResponsiveTable><table className="data-table min-w-[680px]">
               <thead><tr><th>زمان</th><th>کاربر</th><th>رویداد</th><th>جزئیات</th></tr></thead>
               <tbody>
                 {!logs.data?.length && <tr><td colSpan={4}><EmptyState title="رویدادی ثبت نشده است" /></td></tr>}
@@ -57,7 +58,7 @@ export default function ReportsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></ResponsiveTable>
           )}
           <Pager page={page} per={PER} count={logs.data?.length} onChange={setPage} />
         </CardContent>

@@ -1,3 +1,4 @@
+import { ResponsiveTable } from '../../components/ResponsiveTable';
 import { useQuery } from '@tanstack/react-query';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../../lib/api';
@@ -25,7 +26,7 @@ export default function PerformancePage() {
         </ResponsiveContainer>
       </CardContent></Card>
       <Card className="overflow-x-auto">
-        <table className="data-table min-w-[900px]">
+        <ResponsiveTable><table className="data-table min-w-[900px]">
           <thead><tr>
             {['دانشگاه', 'پلن', 'متقاضی', 'ارسال‌شده', 'پذیرفته', 'فراخوان فعال', 'ارزیابی', 'پیامک ۳۰ روز', 'ناموفق', 'آخرین فعالیت'].map((h) => <th key={h}>{h}</th>)}
           </tr></thead>
@@ -41,7 +42,7 @@ export default function PerformancePage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></ResponsiveTable>
       </Card>
     </>
   );

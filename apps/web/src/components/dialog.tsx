@@ -6,9 +6,9 @@ export function Dialog({ open, onOpenChange, title, description, children, wide 
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Overlay className="animate-fade fixed inset-0 z-40 bg-foreground/45 backdrop-blur-[2px]" />
+        <D.Overlay className="animate-fade fixed inset-0 z-40 flex items-end justify-center overflow-y-auto bg-foreground/45 backdrop-blur-[2px] sm:items-center sm:p-6">
         <D.Content dir="rtl" aria-describedby={undefined}
-          className={`animate-in fixed inset-x-0 bottom-0 z-50 max-h-[92vh] overflow-y-auto rounded-t-2xl border bg-card p-5 shadow-elevated sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:p-6 ${wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'}`}>
+          className={`animate-in relative z-50 max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl border bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-elevated sm:max-h-[calc(100dvh-3rem)] sm:rounded-2xl sm:p-6 ${wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'}`}>
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted sm:hidden" />
           <div className="mb-5 flex items-start justify-between gap-4">
             <div>
@@ -19,6 +19,7 @@ export function Dialog({ open, onOpenChange, title, description, children, wide 
           </div>
           {children}
         </D.Content>
+        </D.Overlay>
       </D.Portal>
     </D.Root>
   );
@@ -30,17 +31,18 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmT
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Overlay className="animate-fade fixed inset-0 z-40 bg-foreground/45 backdrop-blur-[2px]" />
-        <D.Content dir="rtl" aria-describedby={undefined} className="animate-in fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border bg-card p-6 shadow-elevated">
+        <D.Overlay className="animate-fade fixed inset-0 z-40 flex items-center justify-center bg-foreground/45 p-4 backdrop-blur-[2px]">
+        <D.Content dir="rtl" aria-describedby={undefined} className="animate-in relative z-50 w-full max-w-md rounded-2xl border bg-card p-5 shadow-elevated sm:p-6">
           <div className="flex gap-4">
             <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${tone === 'destructive' ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary'}`}><AlertTriangle className="h-5 w-5" /></div>
             <div><D.Title className="text-lg font-bold">{title}</D.Title><p className="mt-1.5 text-sm leading-7 text-muted-foreground">{description}</p></div>
           </div>
-          <div className="mt-6 flex justify-end gap-2">
+          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="outline" onClick={() => onOpenChange(false)}>انصراف</Button>
             <Button variant={tone === 'destructive' ? 'destructive' : 'default'} loading={loading} onClick={onConfirm}>{confirmText}</Button>
           </div>
         </D.Content>
+        </D.Overlay>
       </D.Portal>
     </D.Root>
   );

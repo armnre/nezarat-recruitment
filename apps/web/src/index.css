@@ -87,3 +87,18 @@
   .data-table td { @apply px-4 py-3 align-middle; }
   .data-table tbody tr { @apply border-t transition-colors hover:bg-muted/40; }
 }
+
+/* جدول‌های واکنش‌گرا: زیر 640px هر ردیف یک کارت می‌شود */
+@media (max-width: 639px) {
+  .rtable table { min-width: 0 !important; width: 100%; }
+  .rtable thead { display: none; }
+  .rtable tbody, .rtable tr, .rtable td { display: block; width: 100%; }
+  .rtable tbody tr { border-top: 1px solid hsl(var(--border)); padding: 0.75rem 1rem; }
+  .rtable tbody tr:first-child { border-top: 0; }
+  .rtable tbody td { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.375rem 0 !important; text-align: right; white-space: normal; border: 0; }
+  .rtable tbody td::before { content: attr(data-label); flex-shrink: 0; font-size: 0.75rem; color: hsl(var(--muted-foreground)); }
+  .rtable tbody td[data-label='']::before { display: none; }
+  .rtable tbody td[data-label=''] { justify-content: flex-end; }
+  .rtable tbody td[colspan] { display: block; }
+  .rtable tbody td > * { min-width: 0; }
+}

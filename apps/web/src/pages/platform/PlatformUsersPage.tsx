@@ -1,3 +1,4 @@
+import { ResponsiveTable } from '../../components/ResponsiveTable';
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../../lib/api';
@@ -34,7 +35,7 @@ export default function PlatformUsersPage() {
         </div>
         <div className="overflow-x-auto">
           {users.isLoading ? <div className="p-5"><Skeleton className="h-48" /></div> : (
-            <table className="data-table min-w-[760px]">
+            <ResponsiveTable><table className="data-table min-w-[760px]">
               <thead><tr><th>کاربر</th><th>دانشگاه</th><th>نقش‌ها</th><th>آخرین ورود</th><th>وضعیت</th><th /></tr></thead>
               <tbody>
                 {!users.data?.length && <tr><td colSpan={6}><EmptyState title="کاربری یافت نشد" description="عبارت جستجو یا فیلتر دانشگاه را تغییر دهید." /></td></tr>}
@@ -49,7 +50,7 @@ export default function PlatformUsersPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></ResponsiveTable>
           )}
         </div>
         <Pager page={page} per={PER} count={users.data?.length} onChange={setPage} />

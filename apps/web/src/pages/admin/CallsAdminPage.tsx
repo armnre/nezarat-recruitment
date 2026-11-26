@@ -1,3 +1,4 @@
+import { ResponsiveTable } from '../../components/ResponsiveTable';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -32,7 +33,7 @@ export default function CallsAdminPage() {
       {err && <div className="mb-4"><Alert tone="error">{err}</Alert></div>}
       {isLoading ? <Skeleton className="h-64" /> : (
         <Card className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-sm">
+          <ResponsiveTable><table className="w-full min-w-[720px] text-sm">
             <thead className="border-b bg-muted/50 text-xs text-muted-foreground"><tr><th className="px-4 py-3 text-right font-medium">عنوان</th><th className="px-4 py-3 font-medium">بازه</th><th className="px-4 py-3 font-medium">درخواست‌ها</th><th className="px-4 py-3 font-medium">وضعیت</th><th className="px-4 py-3" /></tr></thead>
             <tbody>
               {!rows.length && <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">فراخوانی وجود ندارد</td></tr>}
@@ -53,7 +54,7 @@ export default function CallsAdminPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></ResponsiveTable>
         </Card>
       )}
       <ConfirmDialog open={!!del} onOpenChange={() => setDel(null)} title="حذف فراخوان" description="این فراخوان حذف شود؟" confirmText="حذف" loading={remove.isPending} onConfirm={() => del && remove.mutate(del)} />

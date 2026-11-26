@@ -92,7 +92,7 @@ function ItemDialog({ section, item, onClose }: { section: ResumeSection; item: 
             )}
           </Field></div>
         ))}
-        <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end sm:col-span-2">
           <Button type="button" variant="outline" onClick={onClose}>انصراف</Button>
           <Button loading={save.isPending}>ذخیره</Button>
         </div>

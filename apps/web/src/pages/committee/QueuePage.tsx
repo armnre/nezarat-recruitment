@@ -1,3 +1,4 @@
+import { ResponsiveTable } from '../../components/ResponsiveTable';
 import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -39,7 +40,7 @@ export default function QueuePage() {
       </div>
       {isLoading ? <Skeleton className="h-64" /> : (
         <Card className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
+          <ResponsiveTable><table className="w-full min-w-[640px] text-sm">
             <thead className="border-b bg-muted/50 text-xs text-muted-foreground"><tr><th className="px-4 py-3 text-right font-medium">متقاضی</th><th className="px-4 py-3 text-right font-medium">فراخوان</th><th className="px-4 py-3 font-medium">وضعیت</th><th className="px-4 py-3 font-medium">داوران</th><th className="px-4 py-3 font-medium">ارزیابی</th><th className="px-4 py-3 font-medium">امتیاز</th><th className="px-4 py-3 font-medium">ارسال</th></tr></thead>
             <tbody>
               {!view.length && <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">پرونده‌ای یافت نشد</td></tr>}
@@ -54,7 +55,7 @@ export default function QueuePage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></ResponsiveTable>
           {rows.length > PER && (
             <div className="flex items-center justify-between border-t p-3 text-sm">
               <button disabled={!page} onClick={() => setPage((p) => p - 1)} className="rounded px-3 py-1 hover:bg-muted disabled:opacity-40">قبلی</button>

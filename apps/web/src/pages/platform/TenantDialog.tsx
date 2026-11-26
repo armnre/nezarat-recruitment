@@ -35,12 +35,12 @@ export default function TenantDialog({ tenant, onClose }: { tenant: TenantRow | 
           <Field label="سقف فراخوان"><Input type="number" min={1} dir="ltr" value={f.maxCalls} onChange={set('maxCalls')} required /></Field>
         </div>
         <Field label="تاریخ پایان اشتراک" hint="خالی = نامحدود">
-          <div className="flex items-center gap-2">
-            <JalaliDateInput value={f.subscriptionEndsAt} onChange={(v) => setF({ ...f, subscriptionEndsAt: v })} minYear={1400} maxYear={1420} />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1"><JalaliDateInput value={f.subscriptionEndsAt} onChange={(v) => setF({ ...f, subscriptionEndsAt: v })} minYear={1400} maxYear={1420} /></div>
             {f.subscriptionEndsAt && <Button type="button" variant="ghost" size="sm" onClick={() => setF({ ...f, subscriptionEndsAt: null })}>پاک کردن</Button>}
           </div>
         </Field>
-        <div className="flex justify-end gap-2 pt-2"><Button type="button" variant="outline" onClick={onClose}>انصراف</Button><Button loading={save.isPending}>ذخیره</Button></div>
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end"><Button type="button" variant="outline" onClick={onClose}>انصراف</Button><Button loading={save.isPending}>ذخیره</Button></div>
       </form>
     </Dialog>
   );
