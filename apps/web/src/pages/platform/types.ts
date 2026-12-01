@@ -12,6 +12,6 @@ export type PerfRow = {
 };
 export const PLAN_LABELS: Record<string, string> = { basic: 'پایه', pro: 'حرفه‌ای', enterprise: 'سازمانی' };
 export const ROLE_LABELS: Record<string, string> = {
-  super_admin: 'مدیر پلتفرم', university_admin: 'مدیر دانشگاه', committee_chair: 'رئیس کمیته', committee_member: 'عضو کمیته', applicant: 'متقاضی', faculty_admin: 'مدیر دانشکده', department_admin: 'مدیر گروه',
+  super_admin: 'مدیر ارشد سامانه', university_admin: 'مدیر دانشگاه', committee_chair: 'رئیس کمیته', committee_member: 'عضو کمیته', applicant: 'متقاضی', faculty_admin: 'مدیر دانشکده', department_admin: 'مدیر گروه',
 };
 export const isExpired = (d: string | null) => !!d && new Date(d) < new Date();

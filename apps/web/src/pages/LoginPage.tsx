@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, BadgeCheck, FileCheck2, GraduationCap, KeyRound, Lock, Mail, ShieldCheck, Smartphone, Timer } from 'lucide-react';
 import { mobileSchema, toLatinDigits } from '@nezarat/shared';
 import { api, ApiError, setCsrf } from '../lib/api';
+import { useMe } from '../lib/auth';
+import { useQuery } from '@tanstack/react-query';
 import { useTenant } from '../lib/tenant';
 import { fa } from '../lib/format';
 import { Alert, Button, Field, Input, Segmented } from '../components/ui';
@@ -16,6 +18,12 @@ const FEATURES = [
 ];
 
 export default function LoginPage() {
+  const { data: me } = useMe();
+  if (me) return <Navigate to="/" replace />;
+  return <LoginScreen />;
+}
+
+function LoginScreen() {
   const [mode, setMode] = useState<'otp' | 'staff'>('otp');
   const tenant = useTenant();
   const tenantName = tenant.data?.name ?? '';
@@ -70,12 +78,11 @@ export default function LoginPage() {
 
 function useFinish() {
   const qc = useQueryClient();
-  const nav = useNavigate();
   return (r: { user: Me; csrfToken: string }) => {
     setCsrf(r.csrfToken);
-    qc.setQueryData(['me'], r.user);
-    qc.invalidateQueries({ queryKey: ['me'] });
-    nav('/', { replace: true });
+    qc.clear();
+    // بارگذاری کامل تا نشست، دانشگاه و منوی نقش بدون نیاز به رفرش دستی درست بارگیری شوند
+    window.location.replace('/');
   };
 }
 
@@ -91,6 +98,7 @@ function OtpForm() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [demoCode, setDemoCode] = useState('');
+  const cfg = useQuery({ queryKey: ['auth-config'], queryFn: () => api<{ otpEnabled: boolean; smsDemo: boolean }>('/public/auth-config'), staleTime: Infinity });
 
   useEffect(() => {
     if (left <= 0) return;
@@ -110,7 +118,11 @@ function OtpForm() {
       setError(e instanceof ApiError ? e.message : 'خطا در ارسال کد');
     } finally { setBusy(false); }
   };
+  const inFlight = useRef(false);
   const verify = async (c = code) => {
+    // جلوگیری از ارسال هم‌زمان دو درخواست (تکمیل خودکار + دکمه)، که دومی را «کد نادرست» نشان می‌داد
+    if (inFlight.current || c.length !== 6) return;
+    inFlight.current = true;
     setError('');
     setBusy(true);
     try {
@@ -118,7 +130,9 @@ function OtpForm() {
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'کد واردشده صحیح نیست');
       setCode('');
-    } finally { setBusy(false); }
+      inFlight.current = false;
+      setBusy(false);
+    }
   };
   const mm = String(Math.floor(left / 60)).padStart(1, '0'), ss = String(left % 60).padStart(2, '0');
 
@@ -134,6 +148,7 @@ function OtpForm() {
                 value={mobile} onChange={(e) => setMobile(digits(e.target.value))} autoFocus />
             </div>
           </Field>
+          {cfg.data?.smsDemo && <Alert tone="warning">ارسال پیامک هنوز فعال نشده است؛ کد تأیید پس از درخواست، روی همین صفحه نمایش داده می‌شود.</Alert>}
           <Button className="w-full" size="lg" loading={busy} disabled={mobile.length < 11}>دریافت کد تأیید</Button>
           <p className="text-center text-xs leading-6 text-muted-foreground">اولین بار است وارد می‌شوید؟ با همین شماره حساب شما خودکار ساخته می‌شود و می‌توانید پرونده‌تان را تکمیل کنید.</p>
         </>
@@ -145,16 +160,16 @@ function OtpForm() {
           </div>
           {demoCode && (
             <div className="rounded-xl border border-accent/40 bg-accent/10 p-4">
-              <div className="text-xs font-medium text-accent-foreground">حالت آزمایشی · ارسال پیامک هنوز فعال نشده است</div>
+              <div className="text-xs font-medium text-accent-foreground">حالت آزمایشی · کد تأیید شما (این کد را در کادر زیر وارد کنید)</div>
               <div className="mt-2 flex items-center justify-between gap-3">
                 <span dir="ltr" className="text-2xl font-bold tracking-[0.35em] tabular-nums">{fa(demoCode)}</span>
-                <Button type="button" size="sm" disabled={busy} onClick={() => { setCode(demoCode); verify(demoCode); }}>استفاده از کد</Button>
+                <Button type="button" size="sm" disabled={busy} onClick={() => { setCode(demoCode); void verify(demoCode); }}>استفاده از کد</Button>
               </div>
             </div>
           )}
           <Field label="کد تأیید">
             <Input dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="––––––" className="h-14 text-center text-2xl font-bold tracking-[0.6em]" value={code}
-              onChange={(e) => { const v = digits(e.target.value).slice(0, 6); setCode(v); if (v.length === 6 && !busy) verify(v); }} autoFocus />
+              onChange={(e) => { const v = digits(e.target.value).slice(0, 6); setCode(v); if (v.length === 6) void verify(v); }} autoFocus />
           </Field>
           <Button className="w-full" size="lg" loading={busy} disabled={code.length < 6}><ShieldCheck className="h-5 w-5" />ورود به سامانه</Button>
           <div className="text-center text-sm">

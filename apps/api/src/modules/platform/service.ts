@@ -2,7 +2,7 @@ import argon2 from 'argon2';
 import { and, desc, eq, ilike, isNull, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Db } from '../../db/client.js';
-import { roles, sessions, tenants, userRoles, users } from '../../db/schema.js';
+import { committeeMembers, roles, sessions, tenants, userRoles, users } from '../../db/schema.js';
 import { audit } from '../../lib/audit.js';
 import { AppError, Errors } from '../../lib/errors.js';
 
@@ -26,6 +26,19 @@ export const tenantAdminSchema = z.object({
   fullName: z.string().trim().min(2, 'نام الزامی است').max(120),
   password: z.string().min(12, 'رمز عبور باید حداقل ۱۲ کاراکتر باشد').max(200),
 });
+
+export const TENANT_ROLES = ['applicant', 'committee_member', 'committee_chair', 'university_admin'] as const;
+const COMMITTEE = ['committee_member', 'committee_chair'];
+export const userRolesSchema = z.object({ roles: z.array(z.enum(TENANT_ROLES)).max(4) });
+export const createUserSchema = z.object({
+  tenantId: z.string().uuid('دانشگاه را انتخاب کنید'),
+  fullName: z.string().trim().min(2, 'نام و نام خانوادگی الزامی است').max(120),
+  mobile: z.string().trim().regex(/^09\d{9}$/, 'شمارهٔ موبایل باید ۱۱ رقم و با ۰۹ شروع شود').nullable().optional(),
+  email: z.string().trim().toLowerCase().email('ایمیل نامعتبر است').nullable().optional(),
+  password: z.string().min(12, 'رمز عبور باید حداقل ۱۲ کاراکتر باشد').max(200).nullable().optional(),
+  roles: z.array(z.enum(TENANT_ROLES)).min(1, 'حداقل یک نقش انتخاب کنید'),
+}).refine((v) => v.mobile || v.email, { message: 'موبایل یا ایمیل الزامی است', path: ['mobile'] })
+  .refine((v) => !v.password || v.email, { message: 'برای ورود با رمز، ایمیل لازم است', path: ['email'] });
 
 export interface PlatformCtx { userId: string; ip?: string }
 
@@ -94,6 +107,65 @@ export class PlatformService {
     if (!u) throw Errors.notFound('کاربر');
     if (status === 'suspended') await this.db.delete(sessions).where(eq(sessions.userId, id));
     await audit(this.db, { tenantId: u.tenantId, actorId: ctx.userId, action: 'user.status', entity: 'users', entityId: id, after: { status }, ip: ctx.ip });
+    return { ok: true };
+  }
+
+  /** جایگزینی نقش‌های یک کاربر دانشگاه؛ عضویت کمیته هم هم‌گام می‌شود. */
+  async setUserRoles(ctx: PlatformCtx, id: string, keys: readonly string[], dbx: Db = this.db) {
+    const [u] = await dbx.select().from(users).where(and(eq(users.id, id), isNull(users.deletedAt)));
+    if (!u) throw Errors.notFound('کاربر');
+    if (!u.tenantId) throw new AppError(400, 'VALIDATION', 'نقش مدیر ارشد سامانه قابل تغییر نیست');
+    const tenantId = u.tenantId;
+    const wanted = [...new Set(keys)];
+    const all = await dbx.select().from(roles);
+    const ids = wanted.map((k) => all.find((r) => r.key === k)?.id).filter((x): x is string => !!x);
+    const run = async (tx: Db) => {
+      await tx.delete(userRoles).where(eq(userRoles.userId, id));
+      if (ids.length) await tx.insert(userRoles).values(ids.map((roleId) => ({ tenantId, userId: id, roleId })));
+      const committee = wanted.some((k) => COMMITTEE.includes(k));
+      if (committee) {
+        await tx.insert(committeeMembers).values({ tenantId, userId: id })
+          .onConflictDoUpdate({ target: [committeeMembers.tenantId, committeeMembers.userId], set: { active: true } });
+      } else {
+        await tx.update(committeeMembers).set({ active: false }).where(and(eq(committeeMembers.tenantId, tenantId), eq(committeeMembers.userId, id)));
+      }
+      await tx.delete(sessions).where(eq(sessions.userId, id));
+      await audit(tx, { tenantId, actorId: ctx.userId, action: 'user.roles', entity: 'users', entityId: id, after: { roles: wanted }, ip: ctx.ip });
+    };
+    if (dbx !== this.db) await run(dbx); else await this.db.transaction(async (tx) => run(tx as unknown as Db));
+    return { ok: true };
+  }
+
+  async createUser(ctx: PlatformCtx, input: z.infer<typeof createUserSchema>) {
+    const [t] = await this.db.select({ id: tenants.id }).from(tenants).where(eq(tenants.id, input.tenantId));
+    if (!t) throw Errors.notFound('دانشگاه');
+    const hash = input.password ? await argon2.hash(input.password, { type: argon2.argon2id }) : null;
+    try {
+      return await this.db.transaction(async (tx) => {
+        const [u] = await tx.insert(users).values({ tenantId: t.id, fullName: input.fullName, mobile: input.mobile || null, email: input.email || null, passwordHash: hash }).returning({ id: users.id });
+        await this.setUserRoles(ctx, u.id, input.roles, tx as unknown as Db);
+        await audit(tx, { tenantId: t.id, actorId: ctx.userId, action: 'user.create', entity: 'users', entityId: u.id, after: { email: input.email, mobile: input.mobile }, ip: ctx.ip });
+        return u;
+      });
+    } catch (e) {
+      if (uniqueViolation(e)) throw Errors.conflict('کاربری با این موبایل یا ایمیل در این دانشگاه وجود دارد');
+      throw e;
+    }
+  }
+
+  /** حذف نرم کاربر: ورودش بسته می‌شود و از کمیته خارج می‌شود؛ سوابق پرونده‌ها حفظ می‌شود. */
+  async deleteUser(ctx: PlatformCtx, id: string) {
+    if (id === ctx.userId) throw new AppError(400, 'VALIDATION', 'نمی‌توانید حساب خودتان را حذف کنید');
+    const [u] = await this.db.select().from(users).where(and(eq(users.id, id), isNull(users.deletedAt)));
+    if (!u) throw Errors.notFound('کاربر');
+    await this.db.transaction(async (tx) => {
+      // آزاد کردن موبایل/ایمیل برای ثبت‌نام دوباره
+      await tx.update(users).set({ deletedAt: new Date(), status: 'suspended', mobile: null, email: null, updatedAt: new Date() }).where(eq(users.id, id));
+      await tx.delete(sessions).where(eq(sessions.userId, id));
+      await tx.delete(userRoles).where(eq(userRoles.userId, id));
+      if (u.tenantId) await tx.update(committeeMembers).set({ active: false }).where(and(eq(committeeMembers.tenantId, u.tenantId), eq(committeeMembers.userId, id)));
+      await audit(tx, { tenantId: u.tenantId, actorId: ctx.userId, action: 'user.delete', entity: 'users', entityId: id, before: { email: u.email, mobile: u.mobile }, ip: ctx.ip });
+    });
     return { ok: true };
   }
 

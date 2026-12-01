@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { requireSuperAdmin } from '../../plugins/auth.js';
-import { listUsersQuery, tenantAdminSchema, tenantInputSchema, type PlatformService } from './service.js';
+import { createUserSchema, listUsersQuery, tenantAdminSchema, tenantInputSchema, userRolesSchema, type PlatformService } from './service.js';
 
 const idParam = z.object({ id: z.string().uuid('شناسه نامعتبر است') });
 
@@ -17,5 +17,8 @@ export function platformRoutes(app: FastifyInstance, { service }: { service: Pla
     const { status } = z.object({ status: z.enum(['active', 'suspended']) }).parse(req.body);
     return service.setUserStatus(ctx(req), idParam.parse(req.params).id, status);
   });
+  app.post('/api/v1/platform/users', async (req) => service.createUser(ctx(req), createUserSchema.parse(req.body)));
+  app.put('/api/v1/platform/users/:id/roles', async (req) => service.setUserRoles(ctx(req), idParam.parse(req.params).id, userRolesSchema.parse(req.body).roles));
+  app.delete('/api/v1/platform/users/:id', async (req) => service.deleteUser(ctx(req), idParam.parse(req.params).id));
   app.get('/api/v1/platform/reports/performance', async (req) => { requireSuperAdmin(req); return service.performance(); });
 }

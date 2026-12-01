@@ -15,7 +15,7 @@ const universityNav: NavItem[] = [
   { to: '/admin/reports', label: 'گزارش و رویدادها', icon: BarChart3 },
 ];
 const platformNav: NavItem[] = [
-  { to: '/platform', label: 'دانشگاه‌ها و اشتراک', icon: Building, end: true, section: 'مدیریت سامانه' },
+  { to: '/platform', label: 'دانشگاه‌ها و زیردامنه‌ها', icon: Building, end: true, section: 'مدیریت سامانه' },
   { to: '/platform/users', label: 'کاربران سامانه', icon: UserCog },
   { to: '/platform/performance', label: 'گزارش عملکرد', icon: Activity },
 ];

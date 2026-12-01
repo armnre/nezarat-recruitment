@@ -1,14 +1,13 @@
 import { ResponsiveTable } from '../../components/ResponsiveTable';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Pencil, Plus, UserPlus } from 'lucide-react';
+import { Pencil, Plus } from 'lucide-react';
 import { api } from '../../lib/api';
 import { fa, jDate } from '../../lib/format';
 import { Badge, Button, Card, EmptyState, Skeleton } from '../../components/ui';
 import { PageTitle } from '../applicant/ApplicantLayout';
 import { isExpired, PLAN_LABELS, type TenantRow } from './types';
 import TenantDialog from './TenantDialog';
-import TenantAdminDialog from './TenantAdminDialog';
 
 function Usage({ used, max }: { used: number; max: number }) {
   const pct = Math.min(100, Math.round((used / max) * 100));
@@ -23,7 +22,6 @@ function Usage({ used, max }: { used: number; max: number }) {
 export default function TenantsPage() {
   const q = useQuery({ queryKey: ['platform-tenants'], queryFn: () => api<TenantRow[]>('/platform/tenants') });
   const [edit, setEdit] = useState<TenantRow | null | 'new'>(null);
-  const [adminFor, setAdminFor] = useState<TenantRow | null>(null);
   return (
     <>
       <PageTitle title="دانشگاه‌ها و اشتراک" sub="افزودن دانشگاه جدید، دامنه، پلن و سقف‌های مصرف." action={<Button onClick={() => setEdit('new')}><Plus className="h-4 w-4" />دانشگاه جدید</Button>} />
@@ -46,7 +44,6 @@ export default function TenantsPage() {
                   <td className={isExpired(t.subscriptionEndsAt) ? 'text-destructive' : ''}>{t.subscriptionEndsAt ? jDate(t.subscriptionEndsAt) : 'نامحدود'}</td>
                   <td><Badge tone={t.status === 'active' && !isExpired(t.subscriptionEndsAt) ? 'success' : 'destructive'}>{t.status !== 'active' ? 'تعلیق' : isExpired(t.subscriptionEndsAt) ? 'منقضی' : 'فعال'}</Badge></td>
                   <td className="whitespace-nowrap text-left">
-                    <Button variant="ghost" size="sm" onClick={() => setAdminFor(t)} title="افزودن مدیر" aria-label="افزودن مدیر"><UserPlus className="h-4 w-4" /></Button>
                     <Button variant="ghost" size="sm" onClick={() => setEdit(t)} title="ویرایش" aria-label="ویرایش"><Pencil className="h-4 w-4" /></Button>
                   </td>
                 </tr>
@@ -56,7 +53,6 @@ export default function TenantsPage() {
         )}
       </Card>
       {edit && <TenantDialog tenant={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}
-      {adminFor && <TenantAdminDialog tenant={adminFor} onClose={() => setAdminFor(null)} />}
     </>
   );
 }
