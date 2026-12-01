@@ -205,14 +205,22 @@ function StaffForm() {
   const finish = useFinish();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [platform, setPlatform] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const submit = async () => {
     setError('');
     setBusy(true);
     try {
-      finish(await api('/auth/login', { method: 'POST', body: { email, password, tenantSlug: platform ? undefined : tenantInfo?.slug ?? '' } }));
+      type R = { user: Me; csrfToken: string };
+      // ابتدا کاربر دانشگاه، در غیر این صورت مدیر ارشد سامانه — بدون نیاز به انتخاب دستی
+      let r: R;
+      try {
+        r = await api<R>('/auth/login', { method: 'POST', body: { email, password, tenantSlug: tenantInfo?.slug ?? '' } });
+      } catch (e) {
+        if (!(e instanceof ApiError) || e.status === 0 || e.status === 429 || e.status >= 500) throw e;
+        r = await api<R>('/auth/login', { method: 'POST', body: { email, password } });
+      }
+      finish(r);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'ایمیل یا رمز عبور نادرست است');
     } finally { setBusy(false); }
@@ -228,9 +236,6 @@ function StaffForm() {
         <div className="relative"><Lock className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
           <Input dir="ltr" type="password" autoComplete="current-password" className="h-12 rounded-xl pr-11" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
       </Field>
-      <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-        <input type="checkbox" className="h-4 w-4 rounded accent-[hsl(var(--primary))]" checked={platform} onChange={(e) => setPlatform(e.target.checked)} /> ورود به‌عنوان مدیر ارشد سامانه
-      </label>
       <Button className="w-full rounded-xl" size="lg" loading={busy}>ورود</Button>
     </form>
   );
