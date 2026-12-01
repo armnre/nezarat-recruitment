@@ -82,9 +82,21 @@ export class AuthService {
     };
   }
 
-  async me(userId: string): Promise<MeResponse> {
+  /** دانشگاهی که مدیر ارشد در حال مدیریت آن است: انتخاب‌شده با هدر، وگرنه نخستین دانشگاه (شمال). */
+  async actingTenant(preferred?: string | null) {
+    if (preferred && /^[0-9a-f-]{36}$/i.test(preferred)) {
+      const [t] = await this.db.select().from(tenants).where(eq(tenants.id, preferred)).limit(1);
+      if (t) return t;
+    }
+    const [shomal] = await this.db.select().from(tenants).where(eq(tenants.slug, 'shomal')).limit(1);
+    if (shomal) return shomal;
+    const [first] = await this.db.select().from(tenants).orderBy(tenants.createdAt).limit(1);
+    return first ?? null;
+  }
+
+  async me(userId: string, actingTenantId?: string | null): Promise<MeResponse> {
     const [row] = await this.db.select({ u: users, t: tenants }).from(users)
-      .leftJoin(tenants, eq(tenants.id, users.tenantId)).where(eq(users.id, userId)).limit(1);
+      .leftJoin(tenants, eq(tenants.id, actingTenantId ?? users.tenantId)).where(eq(users.id, userId)).limit(1);
     const access = await this.loadAccess(userId);
     return {
       id: row.u.id, fullName: row.u.fullName, mobile: row.u.mobile, email: row.u.email,

@@ -6,7 +6,7 @@ import { useLogout, useMe } from '../lib/auth';
 import { cn, fa } from '../lib/format';
 import { Avatar } from './ui';
 
-export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
+export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; section?: string };
 
 function Brand({ title, subtitle }: { title: string; subtitle: string }) {
   return (
@@ -17,17 +17,20 @@ function Brand({ title, subtitle }: { title: string; subtitle: string }) {
   );
 }
 
-function SidebarBody({ nav, title, subtitle, roleLabel }: { nav: NavItem[]; title: string; subtitle: string; roleLabel: string }) {
+function SidebarBody({ nav, title, subtitle, roleLabel, headerExtra }: { nav: NavItem[]; title: string; subtitle: string; roleLabel: string; headerExtra?: React.ReactNode }) {
   const { data: me } = useMe();
   const logout = useLogout();
   const name = me?.fullName || fa(me?.mobile ?? '') || me?.email || '';
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <Brand title={title} subtitle={subtitle} />
+      {headerExtra}
       <div className="mx-5 mb-3 h-px bg-white/10" />
       <nav className="flex-1 space-y-1 overflow-y-auto px-3" aria-label="منوی اصلی">
         {nav.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.end}
+          <div key={n.to}>
+          {n.section && <div className="px-3 pb-1.5 pt-4 text-[11px] font-medium tracking-wide text-sidebar-foreground/50 first:pt-1">{n.section}</div>}
+          <NavLink to={n.to} end={n.end}
             className={({ isActive }) => cn('group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors',
               isActive ? 'bg-white/10 font-medium text-white' : 'text-sidebar-foreground/75 hover:bg-white/5 hover:text-white')}>
             {({ isActive }) => (<>
@@ -35,6 +38,7 @@ function SidebarBody({ nav, title, subtitle, roleLabel }: { nav: NavItem[]; titl
               <n.icon className={cn('h-[18px] w-[18px]', isActive ? 'text-accent' : 'opacity-80')} />{n.label}
             </>)}
           </NavLink>
+          </div>
         ))}
       </nav>
       <div className="m-3 rounded-xl bg-white/5 p-3">
@@ -49,13 +53,13 @@ function SidebarBody({ nav, title, subtitle, roleLabel }: { nav: NavItem[]; titl
 }
 
 /** پوستهٔ مشترک همهٔ پنل‌ها: نوار کناری ثابت در دسکتاپ و کشوی منو در موبایل. */
-export function AppShell({ nav, title, subtitle, roleLabel }: { nav: NavItem[]; title: string; subtitle: string; roleLabel: string }) {
+export function AppShell({ nav, title, subtitle, roleLabel, headerExtra }: { nav: NavItem[]; title: string; subtitle: string; roleLabel: string; headerExtra?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   useEffect(() => { setOpen(false); window.scrollTo({ top: 0 }); }, [loc.pathname]);
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[264px_1fr]">
-      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen"><SidebarBody nav={nav} title={title} subtitle={subtitle} roleLabel={roleLabel} /></aside>
+      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen"><SidebarBody nav={nav} title={title} subtitle={subtitle} roleLabel={roleLabel} headerExtra={headerExtra} /></aside>
       <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-card/90 px-4 backdrop-blur lg:hidden">
         <D.Root open={open} onOpenChange={setOpen}>
           <D.Trigger className="-mr-1 rounded-lg p-2 hover:bg-muted" aria-label="منو"><Menu className="h-5 w-5" /></D.Trigger>
@@ -64,7 +68,7 @@ export function AppShell({ nav, title, subtitle, roleLabel }: { nav: NavItem[]; 
             <D.Content dir="rtl" aria-describedby={undefined} className="fixed inset-y-0 right-0 z-50 w-[280px] max-w-[85vw] shadow-elevated" style={{ animation: 'enter .2s ease-out' }}>
               <D.Title className="sr-only">منو</D.Title>
               <D.Close className="absolute left-3 top-6 z-10 rounded-lg p-1.5 text-sidebar-foreground hover:bg-white/10" aria-label="بستن"><X className="h-5 w-5" /></D.Close>
-              <SidebarBody nav={nav} title={title} subtitle={subtitle} roleLabel={roleLabel} />
+              <SidebarBody nav={nav} title={title} subtitle={subtitle} roleLabel={roleLabel} headerExtra={headerExtra} />
             </D.Content>
           </D.Portal>
         </D.Root>

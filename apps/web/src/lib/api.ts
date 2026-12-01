@@ -18,6 +18,8 @@ async function ensureCsrf() {
 export async function api<T>(path: string, opts: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
   const method = opts.method ?? 'GET';
   const headers: Record<string, string> = {};
+  const acting = typeof localStorage !== 'undefined' ? localStorage.getItem('actingTenantId') : null;
+  if (acting) headers['X-Tenant-Id'] = acting;
   if (method !== 'GET') {
     const t = await ensureCsrf();
     if (t) headers['X-CSRF-Token'] = t;

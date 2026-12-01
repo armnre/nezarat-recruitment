@@ -22,7 +22,6 @@ const MembersPage = lazy(() => import('./pages/admin/MembersPage'));
 const OrgPage = lazy(() => import('./pages/admin/OrgPage'));
 const ReportsPage = lazy(() => import('./pages/admin/ReportsPage'));
 const TemplatesPage = lazy(() => import('./pages/admin/TemplatesPage'));
-const PlatformLayout = lazy(() => import('./pages/platform/PlatformLayout'));
 const TenantsPage = lazy(() => import('./pages/platform/TenantsPage'));
 const PlatformUsersPage = lazy(() => import('./pages/platform/PlatformUsersPage'));
 const PerformancePage = lazy(() => import('./pages/platform/PerformancePage'));
@@ -42,8 +41,7 @@ function FullPageLoader() {
 function Home() {
   const { data: me } = useMe();
   if (!me) return <Navigate to="/login" replace />;
-  if (me.roles.includes('super_admin')) return <Navigate to="/platform" replace />;
-  if (me.roles.includes('university_admin')) return <Navigate to="/admin" replace />;
+  if (me.roles.includes('super_admin') || me.roles.includes('university_admin')) return <Navigate to="/admin" replace />;
   if (me.roles.includes('committee_member') || me.roles.includes('committee_chair')) return <Navigate to="/committee" replace />;
   if (canManage(me.permissions)) return <Navigate to="/committee/queue" replace />;
   if (me.roles.includes('applicant')) return <Navigate to="/applicant" replace />;
@@ -73,12 +71,12 @@ export default function App() {
         <Route path="calls/:id" element={<CallDetailPage />} />
         <Route path="applications/:id" element={<ApplicationPage />} />
       </Route>
-      <Route path="/committee" element={<RequireRole role={['committee_member', 'committee_chair', 'university_admin']}><CommitteeLayout /></RequireRole>}>
+      <Route path="/committee" element={<RequireRole role={['committee_member', 'committee_chair', 'university_admin', 'super_admin']}><CommitteeLayout /></RequireRole>}>
         <Route index element={<AssignmentsPage />} />
         <Route path="queue" element={<QueuePage />} />
         <Route path="applications/:id" element={<DossierPage />} />
       </Route>
-      <Route path="/admin" element={<RequireRole role="university_admin"><AdminLayout /></RequireRole>}>
+      <Route path="/admin" element={<RequireRole role={['university_admin', 'super_admin']}><AdminLayout /></RequireRole>}>
         <Route index element={<AdminDashboard />} />
         <Route path="calls" element={<CallsAdminPage />} />
         <Route path="calls/:id" element={<CallEditorPage />} />
@@ -90,7 +88,7 @@ export default function App() {
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="reports" element={<ReportsPage />} />
       </Route>
-      <Route path="/platform" element={<RequireRole role="super_admin"><PlatformLayout /></RequireRole>}>
+      <Route path="/platform" element={<RequireRole role="super_admin"><AdminLayout /></RequireRole>}>
         <Route index element={<TenantsPage />} />
         <Route path="users" element={<PlatformUsersPage />} />
         <Route path="performance" element={<PerformancePage />} />

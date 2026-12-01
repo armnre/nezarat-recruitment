@@ -34,6 +34,8 @@ const MATRIX: Record<keyof typeof ROLES, string[]> = {
   super_admin: ['platform.manage'],
 };
 
+export const ROLE_PERMISSIONS = MATRIX;
+
 /** idempotent: نقش‌ها، مجوزها و نخستین tenant (دانشگاه شمال). */
 export async function seedRbac(db: Db) {
   await db.insert(roles).values(Object.entries(ROLES).map(([key, title]) => ({ key, title }))).onConflictDoNothing();

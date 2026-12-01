@@ -1,0 +1,14 @@
+# همهٔ مسیرهای صفحه (مثل /login و /admin) به index.html برگردند تا رفرش و خروج 404 ندهد
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_URI} !^/api/
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+  FallbackResource /index.html
+</IfModule>

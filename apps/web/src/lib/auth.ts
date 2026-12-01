@@ -17,12 +17,16 @@ export function useMe() {
   });
 }
 
+/** مدیر ارشد سامانه همهٔ اختیارات مدیر دانشگاه را هم دارد. */
+export const isAdmin = (roles: readonly string[] | undefined) => !!roles && (roles.includes('university_admin') || roles.includes('super_admin'));
+
 export function useLogout() {
   const qc = useQueryClient();
   return async () => {
     await api('/auth/logout', { method: 'POST' }).catch(() => undefined);
     setCsrf(null);
     qc.clear();
+    localStorage.removeItem('actingTenantId');
     window.location.assign('/login');
   };
 }

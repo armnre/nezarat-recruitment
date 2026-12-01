@@ -23,8 +23,9 @@ export function authRoutes(app: FastifyInstance, deps: { cfg: Config; auth: Auth
     }
     const body = otpRequestSchema.parse(req.body);
     const tenant = await auth.tenantBySlug(body.tenantSlug);
-    const { expiresIn } = await otp.request(tenant.id, body.mobile, req.ip);
-    return { expiresIn };
+    const { expiresIn, code } = await otp.request(tenant.id, body.mobile, req.ip);
+    // در حالت دمو (تا اتصال پنل پیامک) کد به خود کاربر برگردانده می‌شود
+    return cfg.SMS_PROVIDER === 'demo' ? { expiresIn, demoCode: code, demo: true } : { expiresIn };
   });
 
   app.post('/api/v1/auth/otp/verify', otpLimit, async (req, reply) => {
@@ -58,7 +59,10 @@ export function authRoutes(app: FastifyInstance, deps: { cfg: Config; auth: Auth
     return { ok: true };
   });
 
-  app.get('/api/v1/auth/me', async (req) => auth.me(requireUser(req).id));
+  app.get('/api/v1/auth/me', async (req) => { const u = requireUser(req); return auth.me(u.id, u.actingTenantId); });
+
+  /** وضعیت ورود پیامکی برای صفحهٔ ورود */
+  app.get('/api/v1/public/auth-config', async () => ({ otpEnabled: cfg.OTP_AUTH_ENABLED, smsDemo: cfg.SMS_PROVIDER === 'demo' }));
 
   /** تعیین دانشگاه از hostname درخواست (Host / X-Forwarded-Host پشت nginx). */
   app.get('/api/v1/public/tenant', async (req) => {

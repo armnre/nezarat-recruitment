@@ -55,10 +55,10 @@ export default function LoginPage() {
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground"><GraduationCap className="h-6 w-6" /></div>
             <div><div className="font-bold">سامانهٔ جذب اساتید</div>{tenantName && <div className="text-xs text-muted-foreground">{tenantName}</div>}</div>
           </div>
-          <h2 className="text-2xl font-bold">ورود به سامانه</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">{mode === 'otp' ? 'متقاضیان با شمارهٔ موبایل وارد می‌شوند.' : 'ورود اعضای کمیته و مدیران با ایمیل سازمانی.'}</p>
+          <h2 className="text-2xl font-bold">{mode === 'otp' ? 'ورود و ثبت‌نام اساتید' : 'ورود کارکنان'}</h2>
+          <p className="mt-1.5 text-sm text-muted-foreground">{mode === 'otp' ? 'متقاضیان با شمارهٔ موبایل ثبت‌نام یا وارد می‌شوند.' : 'ورود اعضای کمیته و مدیران با ایمیل سازمانی.'}</p>
           <Segmented className="mb-6 mt-6 grid w-full grid-cols-2" value={mode} onChange={setMode}
-            options={[['otp', <><Smartphone className="h-4 w-4" />متقاضی</>], ['staff', <><KeyRound className="h-4 w-4" />کمیته و مدیران</>]] as const} />
+            options={[['otp', <><Smartphone className="h-4 w-4" />متقاضیان</>], ['staff', <><KeyRound className="h-4 w-4" />کمیته و مدیران</>]] as const} />
           {tenant.isFetched && !tenant.data && mode === 'otp' && <Alert tone="error" className="mb-4">دانشگاهی برای این نشانی ثبت نشده است.</Alert>}
           {mode === 'otp' ? <OtpForm /> : <StaffForm />}
           <p className="mt-10 text-center text-xs leading-6 text-muted-foreground">ورود شما به معنای پذیرش قوانین و مقررات سامانه است.<br />در صورت بروز مشکل با ادارهٔ جذب هیئت علمی تماس بگیرید.</p>
@@ -74,6 +74,7 @@ function useFinish() {
   return (r: { user: Me; csrfToken: string }) => {
     setCsrf(r.csrfToken);
     qc.setQueryData(['me'], r.user);
+    qc.invalidateQueries({ queryKey: ['me'] });
     nav('/', { replace: true });
   };
 }
@@ -89,6 +90,7 @@ function OtpForm() {
   const [left, setLeft] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [demoCode, setDemoCode] = useState('');
 
   useEffect(() => {
     if (left <= 0) return;
@@ -102,8 +104,8 @@ function OtpForm() {
     if (!m.success) return setError(m.error.issues[0].message);
     setBusy(true);
     try {
-      const r = await api<{ expiresIn: number }>('/auth/otp/request', { method: 'POST', body: { tenantSlug: tenantInfo?.slug ?? '', mobile } });
-      setStep('code'); setCode(''); setLeft(r.expiresIn);
+      const r = await api<{ expiresIn: number; demoCode?: string }>('/auth/otp/request', { method: 'POST', body: { tenantSlug: tenantInfo?.slug ?? '', mobile } });
+      setStep('code'); setCode(''); setLeft(r.expiresIn); setDemoCode(r.demoCode ?? '');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'خطا در ارسال کد');
     } finally { setBusy(false); }
@@ -133,6 +135,7 @@ function OtpForm() {
             </div>
           </Field>
           <Button className="w-full" size="lg" loading={busy} disabled={mobile.length < 11}>دریافت کد تأیید</Button>
+          <p className="text-center text-xs leading-6 text-muted-foreground">اولین بار است وارد می‌شوید؟ با همین شماره حساب شما خودکار ساخته می‌شود و می‌توانید پرونده‌تان را تکمیل کنید.</p>
         </>
       ) : (
         <>
@@ -140,6 +143,15 @@ function OtpForm() {
             <span>کد ارسال‌شده به <span dir="ltr" className="font-bold">{fa(mobile)}</span></span>
             <button type="button" className="inline-flex items-center gap-1 text-primary hover:underline" onClick={() => { setStep('mobile'); setCode(''); setError(''); }}><ArrowRight className="h-3.5 w-3.5" />ویرایش</button>
           </div>
+          {demoCode && (
+            <div className="rounded-xl border border-accent/40 bg-accent/10 p-4">
+              <div className="text-xs font-medium text-accent-foreground">حالت آزمایشی · ارسال پیامک هنوز فعال نشده است</div>
+              <div className="mt-2 flex items-center justify-between gap-3">
+                <span dir="ltr" className="text-2xl font-bold tracking-[0.35em] tabular-nums">{fa(demoCode)}</span>
+                <Button type="button" size="sm" disabled={busy} onClick={() => { setCode(demoCode); verify(demoCode); }}>استفاده از کد</Button>
+              </div>
+            </div>
+          )}
           <Field label="کد تأیید">
             <Input dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="––––––" className="h-14 text-center text-2xl font-bold tracking-[0.6em]" value={code}
               onChange={(e) => { const v = digits(e.target.value).slice(0, 6); setCode(v); if (v.length === 6 && !busy) verify(v); }} autoFocus />
@@ -184,7 +196,7 @@ function StaffForm() {
           <Input dir="ltr" type="password" autoComplete="current-password" className="h-12 pr-11" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
       </Field>
       <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-        <input type="checkbox" className="h-4 w-4 rounded accent-[hsl(var(--primary))]" checked={platform} onChange={(e) => setPlatform(e.target.checked)} /> ورود به‌عنوان مدیر پلتفرم
+        <input type="checkbox" className="h-4 w-4 rounded accent-[hsl(var(--primary))]" checked={platform} onChange={(e) => setPlatform(e.target.checked)} /> ورود به‌عنوان مدیر ارشد سامانه
       </label>
       <Button className="w-full" size="lg" loading={busy}>ورود</Button>
     </form>

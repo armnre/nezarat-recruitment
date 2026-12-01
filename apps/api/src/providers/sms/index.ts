@@ -24,6 +24,9 @@ export function createSmsProvider(cfg: Config, fetchFn: FetchFn = fetch, log?: (
       return new IppanelProvider({ apiKey: need(cfg, 'IPPANEL_API_KEY'), sender: need(cfg, 'IPPANEL_SENDER'), otpPattern: need(cfg, 'IPPANEL_OTP_PATTERN') }, fetchFn);
     case 'disabled':
       throw new Error('SMS provider is disabled');
+    case 'demo':
+      // حالت دمو: پیامکی ارسال نمی‌شود؛ کد ورود روی صفحه نمایش داده می‌شود تا پنل پیامک وصل شود
+      return new MockSmsProvider(log);
     case 'mock':
       if (cfg.NODE_ENV === 'production') throw new Error('حالت mock پیامک در production مجاز نیست');
       return new MockSmsProvider(log);

@@ -5,6 +5,7 @@ import type { Config } from '../config.js';
 import { hmac, safeEqual } from '../lib/crypto.js';
 import { Errors } from '../lib/errors.js';
 import type { TenantContext } from '../lib/tenant.js';
+import { ROLE_PERMISSIONS } from '../db/rbac-seed.js';
 
 export const SESSION_COOKIE = 'sid';
 
@@ -14,6 +15,8 @@ export interface AuthUser {
   roles: RoleKey[];
   permissions: string[];
   csrfSecret: string;
+  /** مدیر ارشد: دانشگاهی که پنل مدیریتش را در دست دارد */
+  actingTenantId?: string | null;
 }
 
 declare module 'fastify' {
@@ -36,6 +39,11 @@ export function registerAuth(app: FastifyInstance, auth: AuthService, cfg: Confi
       const s = await auth.resolveSession(token);
       if (s) {
         req.authUser = { id: s.user.id, tenantId: s.user.tenantId, roles: s.roles, permissions: s.permissions, csrfSecret: s.session.csrfSecret };
+        if (s.roles.includes('super_admin') && !s.user.tenantId) {
+          const h = req.headers['x-tenant-id'];
+          const t = await auth.actingTenant(typeof h === 'string' ? h : null);
+          req.authUser.actingTenantId = t?.id ?? null;
+        }
       }
     }
     const path = req.url.split('?')[0];
@@ -60,6 +68,13 @@ export function requireUser(req: FastifyRequest): AuthUser {
 /** context لایهٔ service برای کاربران tenant؛ سوپرادمین اینجا مجاز نیست. */
 export function tenantCtx(req: FastifyRequest, ...anyRole: RoleKey[]): TenantContext {
   const u = requireUser(req);
+  // مدیر ارشد سامانه، بدون نیاز به حساب جداگانه، همهٔ اختیارات مدیر دانشگاه را در دانشگاه انتخابی دارد
+  if (!u.tenantId && u.actingTenantId && u.roles.includes('super_admin')) {
+    const roles = [...new Set<RoleKey>([...u.roles, 'university_admin'])];
+    const permissions = [...new Set([...u.permissions, ...ROLE_PERMISSIONS.university_admin, 'applications.view_assigned', 'evaluations.score'])];
+    if (anyRole.length && !anyRole.some((r) => roles.includes(r))) throw Errors.forbidden();
+    return { tenantId: u.actingTenantId, userId: u.id, roles, permissions, ip: req.ip };
+  }
   if (!u.tenantId) throw Errors.forbidden();
   if (anyRole.length && !anyRole.some((r) => u.roles.includes(r))) throw Errors.forbidden();
   return { tenantId: u.tenantId, userId: u.id, roles: u.roles, permissions: u.permissions, ip: req.ip };

@@ -10,6 +10,6 @@ export default function CommitteeLayout() {
     { to: '/committee', label: 'کارتابل ارزیابی', icon: ClipboardList, end: true },
     ...(canManage(me?.permissions) ? [{ to: '/committee/queue', label: 'مدیریت کمیته', icon: Users }] : []),
   ];
-  const role = me?.roles.includes('committee_chair') ? 'رئیس کمیته' : me?.roles.includes('university_admin') ? 'مدیر دانشگاه' : 'عضو کمیته';
+  const role = me?.roles.includes('committee_chair') ? 'رئیس کمیته' : me?.roles.includes('super_admin') ? 'مدیر ارشد سامانه' : me?.roles.includes('university_admin') ? 'مدیر دانشگاه' : 'عضو کمیته';
   return <AppShell nav={nav} title={me?.tenant?.name ?? 'کمیتهٔ جذب'} subtitle="کمیتهٔ جذب و گزینش" roleLabel={role} />;
 }

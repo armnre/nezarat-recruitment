@@ -16,7 +16,7 @@ export default function DossierPage() {
   const { id } = useParams<{ id: string }>();
   const { data: me } = useMe();
   const location = useLocation();
-  const isAdmin = !!me?.roles.includes('university_admin');
+  const isAdmin = !!me && (me.roles.includes('university_admin') || me.roles.includes('super_admin'));
   const { data: d, isLoading, error } = useQuery({ queryKey: ['dossier', id], queryFn: () => api<Dossier>(`/committee/applications/${id}`) });
   if (isLoading) return <div className="grid gap-5 lg:grid-cols-[1fr_380px]"><Skeleton className="h-96" /><Skeleton className="h-96" /></div>;
   if (!d) return <Alert tone="error">{(error as Error)?.message ?? 'پرونده یافت نشد'}</Alert>;
