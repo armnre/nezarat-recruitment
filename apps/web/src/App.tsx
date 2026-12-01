@@ -21,6 +21,7 @@ const CallsAdminPage = lazy(() => import('./pages/admin/CallsAdminPage'));
 const CallEditorPage = lazy(() => import('./pages/admin/CallEditorPage'));
 const ApplicationsAdminPage = lazy(() => import('./pages/admin/ApplicationsAdminPage'));
 const MembersPage = lazy(() => import('./pages/admin/MembersPage'));
+const RolesPage = lazy(() => import('./pages/admin/RolesPage'));
 const OrgPage = lazy(() => import('./pages/admin/OrgPage'));
 const ReportsPage = lazy(() => import('./pages/admin/ReportsPage'));
 const TemplatesPage = lazy(() => import('./pages/admin/TemplatesPage'));
@@ -88,6 +89,7 @@ export default function App() {
         <Route path="members" element={<MembersPage />} />
         <Route path="committee" element={<QueuePage />} />
         <Route path="org" element={<OrgPage />} />
+        <Route path="roles" element={<RolesPage />} />
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="reports" element={<ReportsPage />} />
       </Route>

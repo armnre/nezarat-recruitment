@@ -8,6 +8,7 @@ const idParam = z.object({ id: z.string().uuid('شناسه نامعتبر است
 const A = 'university_admin' as const;
 
 export function adminRoutes(app: FastifyInstance, { service }: { service: AdminService }) {
+  app.get('/api/v1/admin/roles', async (req) => service.rolesOverview(tenantCtx(req, A)));
   app.get('/api/v1/admin/stats', async (req) => service.stats(tenantCtx(req, A)));
 
   app.get('/api/v1/admin/calls', async (req) => service.listCalls(tenantCtx(req, A)));

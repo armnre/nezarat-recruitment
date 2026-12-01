@@ -25,6 +25,20 @@ import { audit } from '../../lib/audit.js';
 export class AdminService {
   constructor(private db: Db) {}
 
+  // ---------- Roles overview ----------
+  async rolesOverview(ctx: TenantContext) {
+    requirePermission(ctx, 'members.manage');
+    const counts = await this.db.select({ role: roles.key, count: sql<number>`count(distinct ${userRoles.userId})::int` })
+      .from(userRoles).innerJoin(roles, eq(roles.id, userRoles.roleId)).innerJoin(users, eq(users.id, userRoles.userId))
+      .where(and(eq(userRoles.tenantId, ctx.tenantId), isNull(users.deletedAt))).groupBy(roles.key);
+    const staff = await this.db.select({ id: users.id, fullName: users.fullName, email: users.email, mobile: users.mobile, status: users.status, lastLoginAt: users.lastLoginAt,
+      roles: sql<string[]>`array_agg(${roles.key})` })
+      .from(userRoles).innerJoin(roles, eq(roles.id, userRoles.roleId)).innerJoin(users, eq(users.id, userRoles.userId))
+      .where(and(eq(userRoles.tenantId, ctx.tenantId), isNull(users.deletedAt), ne(roles.key, 'applicant')))
+      .groupBy(users.id).orderBy(asc(users.fullName)).limit(500);
+    return { counts, staff };
+  }
+
   // ---------- Dashboard ----------
   async stats(ctx: TenantContext) {
     requirePermission(ctx, 'applications.view_all');

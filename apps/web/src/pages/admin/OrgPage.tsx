@@ -29,23 +29,26 @@ function Item({ kind, id, name, onErr }: { kind: Kind; id: string; name: string;
 function AddInline({ facultyId, placeholder, onErr }: { facultyId?: string; placeholder: string; onErr: (m: string) => void }) {
   const qc = useQueryClient(); const [v, setV] = useState('');
   const m = useMutation({ mutationFn: () => api('/admin/org', { method: 'POST', body: { name: v, facultyId } }), onSuccess: () => { toast.success(`«${v.trim()}» افزوده شد`); setV(''); qc.invalidateQueries({ queryKey: ['org'] }); }, onError: (e) => onErr(e instanceof ApiError ? e.message : 'خطا') });
-  return <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (v.trim()) m.mutate(); }}><Input className="h-9" placeholder={placeholder} value={v} onChange={(e) => setV(e.target.value)} /><Button size="sm" variant="outline" loading={m.isPending} type="submit"><Plus className="h-4 w-4" />افزودن</Button></form>;
+  return <form className="flex min-w-0 gap-2" onSubmit={(e) => { e.preventDefault(); if (v.trim()) m.mutate(); }}><Input className="h-9" placeholder={placeholder} value={v} onChange={(e) => setV(e.target.value)} /><Button size="sm" variant="outline" loading={m.isPending} type="submit"><Plus className="h-4 w-4" />افزودن</Button></form>;
 }
 
 export default function OrgPage() {
   const { data, isLoading } = useQuery({ queryKey: ['org'], queryFn: () => api<OrgFaculty[]>('/org') });
   const [err, setErr] = useState('');
   return (
-    <div className="max-w-3xl">
+    <div>
       <PageTitle title="ساختار سازمانی" sub="دانشکده‌ها و گروه‌های آموزشی برای تعریف فراخوان" />
       {err && <div className="mb-4"><Alert tone="error">{err}</Alert></div>}
-      <div className="mb-5"><AddInline placeholder="نام دانشکدهٔ جدید" onErr={setErr} /></div>
+      <div className="mb-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
+        <Card className="p-3 sm:p-4"><AddInline placeholder="نام دانشکدهٔ جدید" onErr={setErr} /></Card>
+        {data && <div className="flex gap-2 text-sm"><span className="rounded-xl border bg-card px-4 py-2.5 shadow-card"><b className="tabular-nums text-primary">{data.length.toLocaleString('fa-IR')}</b> دانشکده</span><span className="rounded-xl border bg-card px-4 py-2.5 shadow-card"><b className="tabular-nums text-primary">{data.reduce((a, f) => a + f.departments.length, 0).toLocaleString('fa-IR')}</b> گروه آموزشی</span></div>}
+      </div>
       {isLoading ? <Skeleton className="h-48" /> : !data?.length ? <Card><EmptyState icon={Building2} title="هنوز دانشکده‌ای ثبت نشده است" description="ابتدا یک دانشکده اضافه کنید، سپس گروه‌های آموزشی آن را تعریف کنید." /></Card> : (
-        <div className="space-y-4">
+        <div className="grid gap-4 lg:grid-cols-2">
           {data.map((f) => (
             <Card key={f.id}><CardContent className="space-y-3 pt-5">
               <Item kind="faculty" id={f.id} name={f.name} onErr={setErr} />
-              <div className="space-y-1 border-r-2 border-primary/20 pr-4">{f.departments.map((d) => <Item key={d.id} kind="department" id={d.id} name={d.name} onErr={setErr} />)}</div>
+              <div className="space-y-1 border-r-2 border-primary/20 pr-4">{!f.departments.length && <p className="text-xs text-muted-foreground">هنوز گروهی ثبت نشده است.</p>}{f.departments.map((d) => <Item key={d.id} kind="department" id={d.id} name={d.name} onErr={setErr} />)}</div>
               <AddInline facultyId={f.id} placeholder="نام گروه آموزشی" onErr={setErr} />
             </CardContent></Card>
           ))}

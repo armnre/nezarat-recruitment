@@ -1,4 +1,4 @@
-import { Activity, BarChart3, Building, Building2, ClipboardList, FileStack, LayoutDashboard, Megaphone, MessageSquareText, UserCog, Users } from 'lucide-react';
+import { ShieldCheck, Activity, BarChart3, Building, Building2, ClipboardList, FileStack, LayoutDashboard, Megaphone, MessageSquareText, UserCog, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useMe } from '../../lib/auth';
 import { api } from '../../lib/api';
@@ -11,6 +11,7 @@ const universityNav: NavItem[] = [
   { to: '/admin/committee', label: 'مدیریت داوری', icon: ClipboardList },
   { to: '/admin/members', label: 'اعضای کمیته', icon: Users },
   { to: '/admin/org', label: 'ساختار سازمانی', icon: Building2 },
+  { to: '/admin/roles', label: 'نقش‌ها و دسترسی‌ها', icon: ShieldCheck },
   { to: '/admin/templates', label: 'قالب پیام‌ها', icon: MessageSquareText },
   { to: '/admin/reports', label: 'گزارش و رویدادها', icon: BarChart3 },
 ];

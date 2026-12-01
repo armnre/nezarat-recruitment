@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { z } from 'zod';
-import { ArrowLeft, Baby, Check, GraduationCap, Heart, HeartHandshake, IdCard, Mail, MapPinned, Minus, Plus, ShieldCheck, User, UserRound, Users } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Baby, Check, GraduationCap, Heart, HeartHandshake, IdCard, Mail, MapPinned, Minus, Plus, ShieldCheck, User, UserRound, Users } from 'lucide-react';
 import { familyStepSchema, identityStepSchema } from '@nezarat/shared';
 import { api, ApiError } from '../../lib/api';
 import { cn, fa } from '../../lib/format';
@@ -16,6 +15,7 @@ import { SearchPicker } from '../../components/SearchPicker';
 import { OptionCards } from '../../components/OptionCards';
 import { PageTitle } from './ApplicantLayout';
 import { ResumeSectionEditor } from './ResumeSectionEditor';
+import { ProfileSummary } from './ProfileSummary';
 import { toast } from '../../components/toast';
 
 const STEPS = [
@@ -30,12 +30,14 @@ export default function ProfilePage() {
   if (isLoading || !data) return <div className="space-y-4"><Skeleton className="h-10 w-48" /><Skeleton className="h-20" /><Skeleton className="h-96" /></div>;
   const done = data.profile.stepCompleted;
   const current = step ?? Math.min(done, 2);
-  const go = (i: number) => { setStep(i); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  if (done >= 3 && step === null) return <ProfileSummary data={data} onEdit={(i) => { setStep(i); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />;
+  const go = (i: number) => { setStep(i < 0 ? null : i); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const pct = Math.round((Math.min(done, 3) / 3) * 100);
 
   return (
     <>
-      <PageTitle title="تکمیل پرونده" sub="اطلاعات را مرحله‌به‌مرحله وارد کنید؛ هر مرحله جداگانه ذخیره می‌شود و بعداً هم قابل ویرایش است." />
+      {done >= 3 && <button onClick={() => setStep(null)} className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ArrowRight className="h-4 w-4" />بازگشت به مشاهدهٔ پرونده</button>}
+      <PageTitle title={done >= 3 ? 'ویرایش پرونده' : 'تکمیل پرونده'} sub="اطلاعات را مرحله‌به‌مرحله وارد کنید؛ هر مرحله جداگانه ذخیره می‌شود و بعداً هم قابل ویرایش است." />
       <div className="mb-6 rounded-2xl border bg-card p-4 shadow-card sm:p-5">
         <div className="mb-4 flex items-center justify-between text-sm">
           <span className="font-medium">پیشرفت پرونده</span>
@@ -62,7 +64,7 @@ export default function ProfilePage() {
       <div key={current} className="animate-in">
         {current === 0 && <IdentityStep profile={data.profile} onDone={() => go(1)} />}
         {current === 1 && <EducationStep data={data} onDone={() => go(2)} />}
-        {current === 2 && <FamilyStep profile={data.profile} />}
+        {current === 2 && <FamilyStep profile={data.profile} onDone={() => go(-1)} />}
       </div>
     </>
   );
@@ -173,13 +175,12 @@ function EducationStep({ data, onDone }: { data: ProfileResponse; onDone: () => 
 }
 
 type FamilyIn = z.input<typeof familyStepSchema>;
-function FamilyStep({ profile }: { profile: Profile }) {
-  const nav = useNavigate();
+function FamilyStep({ profile, onDone }: { profile: Profile; onDone: () => void }) {
   const form = useForm<FamilyIn>({
     resolver: zodResolver(familyStepSchema),
     defaultValues: { maritalStatus: profile.maritalStatus ?? undefined, spouseName: profile.family?.spouseName ?? '', childrenCount: profile.family?.childrenCount ?? 0 },
   });
-  const save = useSave<FamilyIn>('/profile/family', () => nav('/applicant'));
+  const save = useSave<FamilyIn>('/profile/family', onDone);
   const e = form.formState.errors;
   const married = form.watch('maritalStatus') === 'married';
   return (
@@ -188,8 +189,8 @@ function FamilyStep({ profile }: { profile: Profile }) {
       <Section icon={HeartHandshake} title="اطلاعات خانوادگی">
         <div className="sm:col-span-2"><Field label="وضعیت تأهل *" error={e.maritalStatus?.message}>
           <Controller control={form.control} name="maritalStatus" render={({ field }) => (
-            <OptionCards cols={3} value={field.value} onChange={field.onChange} invalid={!!e.maritalStatus}
-              options={[{ value: 'single', label: 'مجرد', icon: User }, { value: 'married', label: 'متأهل', icon: Heart }, { value: 'other', label: 'سایر', icon: Users }]} />
+            <OptionCards cols={2} value={field.value === 'other' ? undefined : field.value} onChange={field.onChange} invalid={!!e.maritalStatus}
+              options={[{ value: 'single', label: 'مجرد', icon: User }, { value: 'married', label: 'متأهل', icon: Heart }]} />
           )} />
         </Field></div>
         {married && <Field label="نام و نام خانوادگی همسر"><Input className="h-11 rounded-xl" {...form.register('spouseName')} /></Field>}
