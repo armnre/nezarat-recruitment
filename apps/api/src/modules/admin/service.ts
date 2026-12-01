@@ -38,7 +38,14 @@ export class AdminService {
     const recent = await this.db.select({ id: applications.id, status: applications.status, submittedAt: applications.submittedAt, applicantName: users.fullName, callTitle: calls.title })
       .from(applications).innerJoin(users, eq(users.id, applications.applicantId)).innerJoin(calls, eq(calls.id, applications.callId))
       .where(scoped(ctx, applications, ne(applications.status, 'draft'))).orderBy(desc(applications.updatedAt)).limit(8);
-    return { byStatus, openCalls: c.open, totalCalls: c.total, activeMembers: m.count, recent };
+    const daily = await this.db.select({ day: sql<string>`to_char(date_trunc('day', ${applications.submittedAt}), 'YYYY-MM-DD')`, count: sql<number>`count(*)::int` })
+      .from(applications).where(scoped(ctx, applications, sql`${applications.submittedAt} > now() - interval '30 days'`))
+      .groupBy(sql`1`).orderBy(sql`1`);
+    const topCalls = await this.db.select({ id: calls.id, title: calls.title, status: calls.status, closesAt: calls.closesAt,
+      applications: sql<number>`(select count(*)::int from applications a where a.call_id = ${calls.id} and a.status <> 'draft' and a.deleted_at is null)` })
+      .from(calls).where(scoped(ctx, calls)).orderBy(desc(calls.createdAt)).limit(5);
+    const [ap] = await this.db.select({ count: sql<number>`count(distinct ${applications.applicantId})::int` }).from(applications).where(scoped(ctx, applications));
+    return { byStatus, openCalls: c.open, totalCalls: c.total, activeMembers: m.count, applicants: ap.count, recent, daily, topCalls };
   }
 
   // ---------- Calls ----------

@@ -57,20 +57,34 @@ function LoginScreen() {
         <p className="relative flex items-center gap-2 text-xs text-white/50"><Lock className="h-3.5 w-3.5" />اطلاعات شما رمزنگاری و محرمانه نگهداری می‌شود.</p>
       </aside>
 
-      <main className="flex items-center justify-center bg-background p-5 sm:p-10">
-        <div className="w-full max-w-[420px] animate-in">
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground"><GraduationCap className="h-6 w-6" /></div>
-            <div><div className="font-bold">سامانهٔ جذب اساتید</div>{tenantName && <div className="text-xs text-muted-foreground">{tenantName}</div>}</div>
+      <main className="relative flex min-h-screen flex-col bg-background lg:items-center lg:justify-center lg:p-10">
+        <div className="relative overflow-hidden bg-sidebar px-5 pb-16 pt-[max(2rem,env(safe-area-inset-top))] text-white lg:hidden">
+          <div className="bg-grid absolute inset-0 opacity-50" />
+          <div className="absolute -left-20 -top-24 h-64 w-64 rounded-full bg-primary/60 blur-3xl" />
+          <div className="absolute -bottom-24 right-0 h-56 w-56 rounded-full bg-accent/25 blur-3xl" />
+          <div className="relative flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground shadow-lg"><GraduationCap className="h-7 w-7" /></div>
+            <div><div className="font-bold">{tenantName || 'سامانهٔ جذب اساتید'}</div><div className="text-xs text-white/65">سامانهٔ جذب و گزینش اعضای هیئت علمی</div></div>
           </div>
-          <h2 className="text-2xl font-bold">{mode === 'otp' ? 'ورود و ثبت‌نام اساتید' : 'ورود کارکنان'}</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">{mode === 'otp' ? 'متقاضیان با شمارهٔ موبایل ثبت‌نام یا وارد می‌شوند.' : 'ورود اعضای کمیته و مدیران با ایمیل سازمانی.'}</p>
-          <Segmented className="mb-6 mt-6 grid w-full grid-cols-2" value={mode} onChange={setMode}
-            options={[['otp', <><Smartphone className="h-4 w-4" />متقاضیان</>], ['staff', <><KeyRound className="h-4 w-4" />کمیته و مدیران</>]] as const} />
-          {tenant.isFetched && !tenant.data && mode === 'otp' && <Alert tone="error" className="mb-4">دانشگاهی برای این نشانی ثبت نشده است.</Alert>}
-          {mode === 'otp' ? <OtpForm /> : <StaffForm />}
-          <p className="mt-10 text-center text-xs leading-6 text-muted-foreground">ورود شما به معنای پذیرش قوانین و مقررات سامانه است.<br />در صورت بروز مشکل با ادارهٔ جذب هیئت علمی تماس بگیرید.</p>
+          <p className="relative mt-6 text-[22px] font-bold leading-[1.6]">به سامانهٔ جذب <span className="text-accent">خوش آمدید</span></p>
+          <p className="relative mt-1 text-sm text-white/70">ثبت‌نام، تکمیل پرونده و پیگیری درخواست به‌صورت آنلاین</p>
         </div>
+        <div className="relative z-10 -mt-10 flex flex-1 justify-center px-4 pb-8 lg:mt-0 lg:flex-none lg:px-0">
+          <div className="w-full max-w-[440px] animate-in rounded-3xl border bg-card p-5 shadow-elevated sm:p-8 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+            <h2 className="text-xl font-bold sm:text-2xl">{mode === 'otp' ? 'ورود و ثبت‌نام اساتید' : 'ورود کارکنان'}</h2>
+            <p className="mt-1.5 text-sm text-muted-foreground">{mode === 'otp' ? 'متقاضیان با شمارهٔ موبایل ثبت‌نام یا وارد می‌شوند.' : 'ورود اعضای کمیته و مدیران با ایمیل سازمانی.'}</p>
+            <Segmented className="mb-6 mt-6 grid w-full grid-cols-2 rounded-xl [&>button]:justify-center [&>button]:rounded-lg [&>button]:py-2" value={mode} onChange={setMode}
+              options={[['otp', <><Smartphone className="h-4 w-4" />متقاضیان</>], ['staff', <><KeyRound className="h-4 w-4" />کمیته و مدیران</>]] as const} />
+            {tenant.isFetched && !tenant.data && mode === 'otp' && <Alert tone="error" className="mb-4">دانشگاهی برای این نشانی ثبت نشده است.</Alert>}
+            <div key={mode} className="animate-in">{mode === 'otp' ? <OtpForm /> : <StaffForm />}</div>
+            <div className="mt-8 flex items-center justify-center gap-4 text-[11px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1"><Lock className="h-3.5 w-3.5" />ارتباط امن</span>
+              <span className="h-3 w-px bg-border" />
+              <span className="inline-flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5" />حفظ محرمانگی</span>
+            </div>
+          </div>
+        </div>
+        <p className="px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-xs leading-6 text-muted-foreground lg:absolute lg:inset-x-0 lg:bottom-6 lg:pb-0">ورود شما به معنای پذیرش قوانین و مقررات سامانه است. در صورت بروز مشکل با ادارهٔ جذب هیئت علمی تماس بگیرید.</p>
       </main>
     </div>
   );
@@ -82,7 +96,11 @@ function useFinish() {
     setCsrf(r.csrfToken);
     qc.clear();
     // بارگذاری کامل تا نشست، دانشگاه و منوی نقش بدون نیاز به رفرش دستی درست بارگیری شوند
-    window.location.replace('/');
+    const roles: string[] = r.user?.roles ?? [];
+    const home = roles.includes('super_admin') || roles.includes('university_admin') ? '/admin'
+      : roles.includes('committee_member') || roles.includes('committee_chair') ? '/committee'
+      : roles.includes('applicant') ? '/applicant' : '/';
+    window.location.replace(home);
   };
 }
 
@@ -144,12 +162,12 @@ function OtpForm() {
           <Field label="شمارهٔ تلفن همراه" hint="کد تأیید ۶ رقمی به این شماره پیامک می‌شود.">
             <div className="relative">
               <Smartphone className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-              <Input dir="ltr" inputMode="tel" autoComplete="tel" placeholder="09xx xxx xxxx" maxLength={11} className="h-12 pr-11 text-base tracking-wider"
+              <Input dir="ltr" inputMode="tel" autoComplete="tel" placeholder="09xx xxx xxxx" maxLength={11} className="h-12 rounded-xl pr-11 text-base tracking-wider"
                 value={mobile} onChange={(e) => setMobile(digits(e.target.value))} autoFocus />
             </div>
           </Field>
           {cfg.data?.smsDemo && <Alert tone="warning">ارسال پیامک هنوز فعال نشده است؛ کد تأیید پس از درخواست، روی همین صفحه نمایش داده می‌شود.</Alert>}
-          <Button className="w-full" size="lg" loading={busy} disabled={mobile.length < 11}>دریافت کد تأیید</Button>
+          <Button className="w-full rounded-xl" size="lg" loading={busy} disabled={mobile.length < 11}>دریافت کد تأیید</Button>
           <p className="text-center text-xs leading-6 text-muted-foreground">اولین بار است وارد می‌شوید؟ با همین شماره حساب شما خودکار ساخته می‌شود و می‌توانید پرونده‌تان را تکمیل کنید.</p>
         </>
       ) : (
@@ -168,10 +186,10 @@ function OtpForm() {
             </div>
           )}
           <Field label="کد تأیید">
-            <Input dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="––––––" className="h-14 text-center text-2xl font-bold tracking-[0.6em]" value={code}
+            <Input dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="––––––" className="h-14 rounded-xl text-center text-2xl font-bold tracking-[0.6em]" value={code}
               onChange={(e) => { const v = digits(e.target.value).slice(0, 6); setCode(v); if (v.length === 6) void verify(v); }} autoFocus />
           </Field>
-          <Button className="w-full" size="lg" loading={busy} disabled={code.length < 6}><ShieldCheck className="h-5 w-5" />ورود به سامانه</Button>
+          <Button className="w-full rounded-xl" size="lg" loading={busy} disabled={code.length < 6}><ShieldCheck className="h-5 w-5" />ورود به سامانه</Button>
           <div className="text-center text-sm">
             {left > 0 ? <span className="inline-flex items-center gap-1.5 text-muted-foreground"><Timer className="h-4 w-4" />ارسال مجدد تا <span className="tabular-nums">{fa(`${mm}:${ss}`)}</span></span>
               : <button type="button" disabled={busy} className="font-medium text-primary hover:underline" onClick={request}>ارسال مجدد کد</button>}
@@ -204,16 +222,16 @@ function StaffForm() {
       {error && <Alert tone="error">{error}</Alert>}
       <Field label="ایمیل سازمانی">
         <div className="relative"><Mail className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-          <Input dir="ltr" type="email" autoComplete="username" className="h-12 pr-11" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus /></div>
+          <Input dir="ltr" type="email" autoComplete="username" className="h-12 rounded-xl pr-11" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus /></div>
       </Field>
       <Field label="رمز عبور">
         <div className="relative"><Lock className="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-          <Input dir="ltr" type="password" autoComplete="current-password" className="h-12 pr-11" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
+          <Input dir="ltr" type="password" autoComplete="current-password" className="h-12 rounded-xl pr-11" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>
       </Field>
       <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
         <input type="checkbox" className="h-4 w-4 rounded accent-[hsl(var(--primary))]" checked={platform} onChange={(e) => setPlatform(e.target.checked)} /> ورود به‌عنوان مدیر ارشد سامانه
       </label>
-      <Button className="w-full" size="lg" loading={busy}>ورود</Button>
+      <Button className="w-full rounded-xl" size="lg" loading={busy}>ورود</Button>
     </form>
   );
 }

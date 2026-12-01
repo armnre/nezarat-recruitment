@@ -53,6 +53,8 @@ export type Summary = {
 export type AdminStats = {
   byStatus: { status: ApplicationStatus; count: number }[]; openCalls: number; totalCalls: number; activeMembers: number;
   recent: { id: string; status: ApplicationStatus; submittedAt: string | null; applicantName: string; callTitle: string }[];
+  applicants?: number; daily?: { day: string; count: number }[];
+  topCalls?: { id: string; title: string; status: 'draft' | 'published' | 'closed'; closesAt: string; applications: number }[];
 };
 export type AdminCallRow = { id: string; title: string; status: 'draft' | 'published' | 'closed'; opensAt: string; closesAt: string; capacity: number | null; departmentName: string | null; applications: number };
 export type AdminCall = {
