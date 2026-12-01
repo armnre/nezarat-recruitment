@@ -22,7 +22,8 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageTitle title={name ? `${name} عزیز، خوش آمدید` : 'خوش آمدید'} sub="وضعیت پرونده و درخواست‌های خود را از این صفحه دنبال کنید." action={<LinkButton to="/applicant/calls"><Megaphone className="h-4 w-4" />مشاهدهٔ فراخوان‌ها</LinkButton>} />
+      <div className="hidden lg:block"><PageTitle title={name ? `${name} عزیز، خوش آمدید` : 'خوش آمدید'} sub="وضعیت پرونده و درخواست‌های خود را از این صفحه دنبال کنید." action={<LinkButton to="/applicant/calls"><Megaphone className="h-4 w-4" />مشاهدهٔ فراخوان‌ها</LinkButton>} /></div>
+      <MobileHero name={name} step={step} loading={profile.isLoading} />
 
       {incomplete.map((a) => (
         <Link key={a.id} to={`/applicant/applications/${a.id}`} className="mb-4 flex items-center gap-3 rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm transition hover:bg-warning/10">
@@ -86,5 +87,42 @@ export default function DashboardPage() {
         </Card>
       </div>
     </>
+  );
+}
+
+function ProgressRing({ value }: { value: number }) {
+  const r = 26, c = 2 * Math.PI * r;
+  return (
+    <div className="relative h-16 w-16 shrink-0">
+      <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90"><circle cx="32" cy="32" r={r} className="fill-none stroke-white/15" strokeWidth="6" />
+        <circle cx="32" cy="32" r={r} className="fill-none stroke-accent transition-all duration-700" strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} /></svg>
+      <span className="absolute inset-0 flex items-center justify-center text-sm font-bold tabular-nums">{fa(value)}٪</span>
+    </div>
+  );
+}
+
+/** کارت خوشامد مخصوص موبایل: پیشرفت پرونده و میان‌برهای اصلی. */
+function MobileHero({ name, step, loading }: { name?: string | null; step: number; loading: boolean }) {
+  const pct = Math.round((step / 3) * 100);
+  return (
+    <div className="mb-5 lg:hidden">
+      <div className="relative overflow-hidden rounded-2xl bg-sidebar p-5 text-white shadow-elevated">
+        <div className="absolute -left-16 -top-16 h-44 w-44 rounded-full bg-primary/50 blur-2xl" />
+        <div className="relative flex items-center gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-white/60">خوش آمدید</p>
+            <h1 className="mt-0.5 truncate text-lg font-bold">{name ? `${name} عزیز` : 'متقاضی گرامی'}</h1>
+            <p className="mt-1 text-xs leading-5 text-white/70">{loading ? '…' : step < 3 ? 'برای ثبت درخواست، پرونده را کامل کنید.' : 'پروندهٔ شما کامل است؛ آمادهٔ ثبت درخواست.'}</p>
+          </div>
+          <ProgressRing value={loading ? 0 : pct} />
+        </div>
+        <div className="relative mt-4 grid grid-cols-2 gap-2">
+          <Link to={step < 3 ? '/applicant/profile' : '/applicant/resume'} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-accent text-sm font-medium text-accent-foreground active:scale-[0.98]">
+            {step < 3 ? <><CheckCircle2 className="h-4 w-4" />تکمیل پرونده</> : <><BookOpen className="h-4 w-4" />رزومهٔ علمی</>}
+          </Link>
+          <Link to="/applicant/calls" className="flex h-11 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 text-sm font-medium active:scale-[0.98]"><Megaphone className="h-4 w-4" />فراخوان‌ها</Link>
+        </div>
+      </div>
+    </div>
   );
 }

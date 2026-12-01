@@ -24,7 +24,11 @@ echo "==> migrate"
 ( set -a; . "$ENV_FILE"; set +a; cd apps/api && sudo -E -u "$RUN_AS" node dist/cli/migrate.js )
 
 echo "==> publish dist-web"
-rsync -a --delete --exclude '.well-known' apps/web/dist-web/ "$HTTPDOCS/"
+# assets قدیمی حذف نمی‌شوند تا مرورگرهایی که نسخهٔ قبلی را باز دارند صفحهٔ سفید نبینند؛ فقط فایل‌های قدیمی‌تر از ۱۴ روز پاک می‌شوند
+rsync -a --exclude '.well-known' --exclude 'assets/' apps/web/dist-web/ "$HTTPDOCS/"
+mkdir -p "$HTTPDOCS/assets"
+rsync -a apps/web/dist-web/assets/ "$HTTPDOCS/assets/"
+find "$HTTPDOCS/assets" -type f -mtime +14 -delete || true
 chown -R "$WEB_OWNER" "$HTTPDOCS"
 
 echo "==> restart services"

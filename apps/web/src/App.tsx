@@ -1,4 +1,6 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
+import { lazyRetry as lazy } from './lib/lazyRetry';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useMe } from './lib/auth';
 import LoginPage from './pages/LoginPage';
@@ -60,6 +62,7 @@ export default function App() {
   const { isLoading } = useMe();
   if (isLoading) return <FullPageLoader />;
   return (
+    <ErrorBoundary>
     <Suspense fallback={<FullPageLoader />}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
@@ -96,5 +99,6 @@ export default function App() {
       <Route path="*" element={<Home />} />
     </Routes>
     </Suspense>
+    </ErrorBoundary>
   );
 }

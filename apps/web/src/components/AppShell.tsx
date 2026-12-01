@@ -53,7 +53,26 @@ function SidebarBody({ nav, title, subtitle, roleLabel, headerExtra }: { nav: Na
 }
 
 /** پوستهٔ مشترک همهٔ پنل‌ها: نوار کناری ثابت در دسکتاپ و کشوی منو در موبایل. */
-export function AppShell({ nav, title, subtitle, roleLabel, headerExtra }: { nav: NavItem[]; title: string; subtitle: string; roleLabel: string; headerExtra?: React.ReactNode }) {
+function MobileTabs({ nav }: { nav: NavItem[] }) {
+  return (
+    <nav aria-label="منوی پایین" className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_-8px_hsl(var(--foreground)/0.15)] backdrop-blur lg:hidden">
+      <div className="mx-auto grid max-w-md" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>
+        {nav.map((n) => (
+          <NavLink key={n.to} to={n.to} end={n.end}
+            className={({ isActive }) => cn('relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors', isActive ? 'text-primary' : 'text-muted-foreground active:text-foreground')}>
+            {({ isActive }) => (<>
+              {isActive && <span className="absolute top-0 h-[3px] w-8 rounded-b-full bg-primary" />}
+              <span className={cn('flex h-8 w-12 items-center justify-center rounded-full transition-colors', isActive && 'bg-primary/10')}><n.icon className="h-5 w-5" /></span>
+              <span className="truncate">{n.label}</span>
+            </>)}
+          </NavLink>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+export function AppShell({ nav, title, subtitle, roleLabel, headerExtra, mobileTabs }: { nav: NavItem[]; title: string; subtitle: string; roleLabel: string; headerExtra?: React.ReactNode; mobileTabs?: NavItem[] }) {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   useEffect(() => { setOpen(false); window.scrollTo({ top: 0 }); }, [loc.pathname]);
@@ -75,7 +94,8 @@ export function AppShell({ nav, title, subtitle, roleLabel, headerExtra }: { nav
         <GraduationCap className="h-6 w-6 text-primary" />
         <span className="truncate font-bold">{title}</span>
       </header>
-      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-9"><div className="mx-auto max-w-6xl"><Outlet /></div></main>
+      <main className={cn('min-w-0 px-4 py-5 sm:px-6 lg:px-10 lg:py-9', mobileTabs && 'pb-28 lg:pb-9')}><div key={loc.pathname} className="animate-in mx-auto max-w-6xl"><Outlet /></div></main>
+      {mobileTabs && <MobileTabs nav={mobileTabs} />}
     </div>
   );
 }
