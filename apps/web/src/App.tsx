@@ -99,6 +99,7 @@ export default function App() {
       <Route path="/review" element={<RequireRole role={['graduate_studies', 'selection_core', 'supervisor']}><ReviewLayout /></RequireRole>}>
         <Route index element={<ReviewQueuePage />} />
         <Route path="applications/:id" element={<DossierPage />} />
+        <Route path="reports" element={<ReportsPage />} />
       </Route>
       <Route path="/platform" element={<RequireRole role="super_admin"><AdminLayout /></RequireRole>}>
         <Route index element={<TenantsPage />} />

@@ -6,12 +6,14 @@ import type { AdminService } from './service.js';
 
 const idParam = z.object({ id: z.string().uuid('شناسه نامعتبر است') });
 const A = 'university_admin' as const;
+/** نقش‌های نظارتی/مرحله‌ای که به آمار، فهرست فراخوان‌ها، گزارش و رویدادنگار دسترسی خواندنی دارند (مجوز دقیق در لایهٔ سرویس). */
+const VIEW = [A, 'supervisor', 'graduate_studies', 'selection_core'] as const;
 
 export function adminRoutes(app: FastifyInstance, { service }: { service: AdminService }) {
   app.get('/api/v1/admin/roles', async (req) => service.rolesOverview(tenantCtx(req, A)));
-  app.get('/api/v1/admin/stats', async (req) => service.stats(tenantCtx(req, A)));
+  app.get('/api/v1/admin/stats', async (req) => service.stats(tenantCtx(req, ...VIEW)));
 
-  app.get('/api/v1/admin/calls', async (req) => service.listCalls(tenantCtx(req, A)));
+  app.get('/api/v1/admin/calls', async (req) => service.listCalls(tenantCtx(req, ...VIEW)));
   app.get('/api/v1/admin/calls/:id', async (req) => service.getCall(tenantCtx(req, A), idParam.parse(req.params).id));
   app.post('/api/v1/admin/calls', async (req) => service.saveCall(tenantCtx(req, A), null, callInputSchema.parse(req.body)));
   app.put('/api/v1/admin/calls/:id', async (req) => service.saveCall(tenantCtx(req, A), idParam.parse(req.params).id, callInputSchema.parse(req.body)));
@@ -41,11 +43,11 @@ export function adminRoutes(app: FastifyInstance, { service }: { service: AdminS
   app.get('/api/v1/admin/reports/applications.:format', async (req, reply) => {
     const { format } = z.object({ format: z.enum(['csv', 'xlsx', 'pdf'], { message: 'قالب خروجی نامعتبر است' }) }).parse(req.params);
     const { callId } = z.object({ callId: z.string().uuid().optional() }).parse(req.query);
-    const body = await service.exportReport(tenantCtx(req, A), format, callId);
+    const body = await service.exportReport(tenantCtx(req, ...VIEW), format, callId);
     return reply.header('Content-Type', MIME[format]).header('Content-Disposition', `attachment; filename="applications.${format}"`).header('Cache-Control', 'no-store').send(body);
   });
   app.get('/api/v1/admin/audit', async (req) => {
     const q = z.object({ entity: z.string().max(60).optional(), limit: z.coerce.number().int().min(1).max(200).default(50), offset: z.coerce.number().int().min(0).default(0) }).parse(req.query);
-    return service.auditLog(tenantCtx(req, A), q);
+    return service.auditLog(tenantCtx(req, ...VIEW), q);
   });
 }

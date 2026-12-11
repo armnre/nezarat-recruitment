@@ -64,7 +64,7 @@ export class AdminService {
 
   // ---------- Calls ----------
   listCalls(ctx: TenantContext) {
-    requirePermission(ctx, 'calls.manage');
+    if (!ctx.permissions.includes('applications.view_all')) requirePermission(ctx, 'calls.manage');
     return this.db.select({
       id: calls.id, title: calls.title, status: calls.status, opensAt: calls.opensAt, closesAt: calls.closesAt, capacity: calls.capacity,
       departmentName: departments.name,
@@ -266,7 +266,7 @@ export class AdminService {
   }
 
   auditLog(ctx: TenantContext, opts: { entity?: string; limit: number; offset: number }) {
-    requirePermission(ctx, 'reports.export');
+    requirePermission(ctx, 'audit.view');
     return this.db.select({ id: auditLogs.id, action: auditLogs.action, entity: auditLogs.entity, entityId: auditLogs.entityId, before: auditLogs.before, after: auditLogs.after, ip: auditLogs.ip, createdAt: auditLogs.createdAt, actor: users.fullName, actorMobile: users.mobile })
       .from(auditLogs).leftJoin(users, eq(users.id, auditLogs.actorId))
       .where(and(eq(auditLogs.tenantId, ctx.tenantId), opts.entity ? eq(auditLogs.entity, opts.entity) : undefined))
