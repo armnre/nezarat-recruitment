@@ -10,7 +10,7 @@ type Tpl = { id: string; key: string; channel: 'sms' | 'email'; subject: string 
 type Resp = { keys: string[]; defaults: Record<string, { subject: string; body: string }>; custom: Tpl[] };
 
 const KEY_LABELS: Record<string, string> = {
-  'status.submitted': 'ارسال درخواست', 'status.screening': 'بررسی اولیه', 'status.incomplete': 'نقص مدارک', 'status.committee_review': 'بررسی کمیته', 'status.graduate_review': 'بررسی تحصیلات تکمیلی', 'status.selection_review': 'بررسی هستهٔ گزینش', 'stage.pending': 'اطلاع به مسئول مرحله', 'stage.overdue': 'یادآوری پروندهٔ معطل',
+  'status.submitted': 'ارسال درخواست', 'status.screening': 'بررسی اولیه', 'status.incomplete': 'نقص مدارک', 'status.committee_review': 'بررسی کمیته', 'status.graduate_review': 'بررسی تحصیلات تکمیلی', 'status.selection_review': 'بررسی هستهٔ گزینش', 'stage.pending': 'اطلاع به مسئول مرحله', 'stage.overdue': 'یادآوری پروندهٔ معطل', 'appeal.decided': 'نتیجهٔ اعتراض',
   'status.interview': 'دعوت به مصاحبه', 'status.scored': 'امتیازدهی شد', 'status.accepted': 'پذیرش', 'status.rejected': 'عدم پذیرش', 'status.reserve': 'رزرو',
   'status.withdrawn': 'انصراف', 'committee.assigned': 'تخصیص پرونده به داور', 'committee.due': 'یادآوری مهلت داوری',
 };

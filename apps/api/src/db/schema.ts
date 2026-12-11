@@ -120,7 +120,9 @@ export const applications = pgTable('applications', {
   id: id(), tenantId: tenantRef(), callId: uuid('call_id').notNull().references(() => calls.id),
   applicantId: uuid('applicant_id').notNull().references(() => users.id),
   status: applicationStatus('status').notNull().default('draft'), submittedAt: timestamp('submitted_at', { withTimezone: true }),
-  finalScore: numeric('final_score'), decisionNote: text('decision_note'), ...ts(), ...softDelete(),
+  finalScore: numeric('final_score'), decisionNote: text('decision_note'),
+  interviewAt: timestamp('interview_at', { withTimezone: true }), interviewLocation: text('interview_location'),
+  ...ts(), ...softDelete(),
 }, (t) => [uniqueIndex('applications_call_applicant').on(t.callId, t.applicantId), index('applications_tenant_status').on(t.tenantId, t.status)]);
 export const applicationStatusHistory = pgTable('application_status_history', {
   id: id(), tenantId: tenantRef(), applicationId: uuid('application_id').notNull().references(() => applications.id),
@@ -180,3 +182,13 @@ export const auditLogs = pgTable('audit_logs', {
   action: text('action').notNull(), entity: text('entity').notNull(), entityId: uuid('entity_id'),
   before: jsonb('before'), after: jsonb('after'), ip: text('ip'), ...ts(),
 }, (t) => [index('audit_tenant_entity').on(t.tenantId, t.entity, t.entityId)]);
+
+/** اعتراض متقاضی به نتیجه؛ رسیدگی ابتدا در سطح دانشگاه. هر پرونده حداکثر یک اعتراض. */
+export const appeals = pgTable('appeals', {
+  id: id(), tenantId: tenantRef(),
+  applicationId: uuid('application_id').notNull().references(() => applications.id, { onDelete: 'cascade' }),
+  applicantId: uuid('applicant_id').notNull().references(() => users.id),
+  body: text('body').notNull(), status: text('status').$type<'open' | 'accepted' | 'rejected'>().notNull().default('open'),
+  response: text('response'), respondedBy: uuid('responded_by').references(() => users.id),
+  respondedAt: timestamp('responded_at', { withTimezone: true }), ...ts(),
+}, (t) => [uniqueIndex('appeals_application_uniq').on(t.applicationId), index('appeals_tenant_status').on(t.tenantId, t.status)]);

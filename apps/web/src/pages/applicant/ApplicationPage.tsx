@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Download, FileUp, Send, Trash2, Undo2 } from 'lucide-react';
 import { STATUS_LABELS_FA } from '@nezarat/shared';
 import { ProgressStepper } from './ProgressStepper';
+import { AppealCard, InterviewCard } from './ApplicationExtras';
 import { api, ApiError } from '../../lib/api';
 import { fa, fileSize, jDate } from '../../lib/format';
 import type { Application, CallDetail, DocRow, HistoryRow, RequiredDoc } from '../../lib/types';
@@ -51,6 +52,8 @@ export default function ApplicationPage() {
         </div>
       )}
       <ProgressStepper status={a.status} />
+      {a.status === 'interview' && a.interviewAt && <InterviewCard at={a.interviewAt} location={a.interviewLocation} />}
+      {a.status === 'rejected' && <AppealCard applicationId={a.id} />}
       {error && <div className="mb-4"><Alert tone="error">{error}</Alert></div>}
       {a.decisionNote && ['incomplete', 'rejected', 'accepted', 'reserve', 'scored'].includes(a.status) && <Alert tone={a.status === 'incomplete' ? 'warning' : 'info'} className="mb-4"><b>توضیح {a.status === 'incomplete' ? 'کارشناس' : 'کمیته'}:</b> {a.decisionNote}</Alert>}
 

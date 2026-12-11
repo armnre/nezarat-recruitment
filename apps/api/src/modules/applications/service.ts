@@ -57,7 +57,7 @@ export class ApplicationService {
   }
 
   /** The single entry point for status changes: validate → update (optimistic) → history + audit → notify. */
-  async transition(ctx: TenantContext, id: string, to: ApplicationStatus, note?: string) {
+  async transition(ctx: TenantContext, id: string, to: ApplicationStatus, note?: string, interview?: { at: Date; location: string }) {
     const app = await this.get(ctx, id);
     const isOwner = app.applicantId === ctx.userId;
     if (isOwner && !APPLICANT_MOVES.includes(to)) throw Errors.forbidden();
@@ -72,17 +72,19 @@ export class ApplicationService {
     if (!canTransition(app.status, to, { interview: wf?.interview ?? true, graduateReview: wf?.graduateReview ?? false, selectionReview: wf?.selectionReview ?? false })) throw invalidTransition();
 
     if (to === 'submitted') await this.assertReadyToSubmit(ctx, app);
+    if (to === 'interview' && !interview) throw Errors.validation('زمان و مکان مصاحبه را مشخص کنید');
+    if (interview && interview.at.getTime() < Date.now()) throw Errors.validation('زمان مصاحبه باید در آینده باشد');
 
     return this.db.transaction(async (tx) => {
       const [updated] = await tx.update(applications)
-        .set({ status: to, submittedAt: to === 'submitted' ? new Date() : app.submittedAt, decisionNote: note ?? app.decisionNote })
+        .set({ status: to, submittedAt: to === 'submitted' ? new Date() : app.submittedAt, decisionNote: note ?? app.decisionNote, ...(to === 'interview' && interview ? { interviewAt: interview.at, interviewLocation: interview.location } : {}) })
         .where(and(eq(applications.id, id), eq(applications.tenantId, ctx.tenantId), eq(applications.status, app.status)))
         .returning();
       if (!updated) throw invalidTransition();
       await tx.insert(applicationStatusHistory).values({ tenantId: ctx.tenantId, applicationId: id, fromStatus: app.status, toStatus: to, changedBy: ctx.userId, note });
       await audit(tx, { tenantId: ctx.tenantId, actorId: ctx.userId, action: 'application.status', entity: 'applications', entityId: id, before: { status: app.status }, after: { status: to, note }, ip: ctx.ip });
       const [u] = await tx.select({ mobile: users.mobile, email: users.email }).from(users).where(eq(users.id, app.applicantId));
-      const payload = { userId: app.applicantId, templateKey: `status.${to}`, params: { status: to } };
+      const payload = { userId: app.applicantId, templateKey: `status.${to}`, params: { status: to, ...(interview ? { interviewAt: interview.at.toLocaleString('fa-IR', { timeZone: 'Asia/Tehran', dateStyle: 'full', timeStyle: 'short' }), interviewLocation: interview.location } : {}) } };
       if (u?.mobile) await enqueue(tx, 'sms.notify', { ...payload, mobile: u.mobile }, { tenantId: ctx.tenantId });
       if (u?.email) await enqueue(tx, 'email.send', { ...payload, to: u.email }, { tenantId: ctx.tenantId });
       const owner = STAGE_OWNERS[to];

@@ -14,7 +14,7 @@ export type ApplicationRow = {
   id: string; callId: string; applicantId: string; status: ApplicationStatus; submittedAt: string | null;
   finalScore: string | null; createdAt: string; updatedAt: string; callTitle: string; callClosesAt: string; applicantName: string;
 };
-export type Application = Omit<ApplicationRow, 'callTitle' | 'callClosesAt' | 'applicantName'> & { decisionNote: string | null };
+export type Application = Omit<ApplicationRow, 'callTitle' | 'callClosesAt' | 'applicantName'> & { decisionNote: string | null; interviewAt: string | null; interviewLocation: string | null };
 export type HistoryRow = { id: string; fromStatus: ApplicationStatus | null; toStatus: ApplicationStatus; note: string | null; createdAt: string };
 export type DocRow = { id: string; requiredDocumentId: string | null; originalName: string; mime: string; size: number; createdAt: string };
 

@@ -12,6 +12,8 @@ export const DEFAULT_TEMPLATES: Record<string, { subject: string; body: string }
   'committee.assigned': { subject: 'پرونده جدید برای ارزیابی', body: '{{tenant}}: یک پرونده برای ارزیابی به شما تخصیص داده شد.' },
   'stage.pending': { subject: 'پرونده منتظر بررسی', body: '{{tenant}}: یک پرونده در مرحلهٔ «{{stage}}» منتظر بررسی شماست.' },
   'stage.overdue': { subject: 'یادآوری پروندهٔ معطل', body: '{{tenant}}: یک پرونده چند روز است در مرحلهٔ «{{stage}}» منتظر بررسی شماست.' },
+  'status.interview': { subject: 'دعوت به مصاحبه', body: '{{tenant}}: شما به مصاحبه دعوت شده‌اید. زمان: {{interviewAt}} — مکان: {{interviewLocation}}' },
+  'appeal.decided': { subject: 'نتیجهٔ رسیدگی به اعتراض', body: '{{tenant}}: اعتراض شما {{decisionLabel}}. جزئیات را در سامانه ببینید.' },
   'committee.due': { subject: 'یادآوری مهلت ارزیابی', body: '{{tenant}}: مهلت ارزیابی پرونده تخصیص‌یافته فردا به پایان می‌رسد.' },
 };
 

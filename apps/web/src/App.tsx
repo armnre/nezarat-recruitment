@@ -27,6 +27,7 @@ const ReportsPage = lazy(() => import('./pages/admin/ReportsPage'));
 const TemplatesPage = lazy(() => import('./pages/admin/TemplatesPage'));
 const ReviewLayout = lazy(() => import('./pages/review/ReviewLayout'));
 const ReviewQueuePage = lazy(() => import('./pages/review/ReviewQueuePage'));
+const AppealsPage = lazy(() => import('./pages/admin/AppealsPage'));
 const TenantsPage = lazy(() => import('./pages/platform/TenantsPage'));
 const PlatformUsersPage = lazy(() => import('./pages/platform/PlatformUsersPage'));
 const PerformancePage = lazy(() => import('./pages/platform/PerformancePage'));
@@ -90,6 +91,7 @@ export default function App() {
         <Route path="applications" element={<ApplicationsAdminPage />} />
         <Route path="applications/:id" element={<DossierPage />} />
         <Route path="members" element={<MembersPage />} />
+        <Route path="appeals" element={<AppealsPage />} />
         <Route path="committee" element={<QueuePage />} />
         <Route path="org" element={<OrgPage />} />
         <Route path="roles" element={<RolesPage />} />

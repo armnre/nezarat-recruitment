@@ -16,7 +16,10 @@ export function applicationRoutes(app: FastifyInstance, { service }: { service: 
   app.get('/api/v1/applications/:id/history', async (req) => service.history(tenantCtx(req), idParam.parse(req.params).id));
   app.post('/api/v1/applications/:id/status', async (req) => {
     const { id } = idParam.parse(req.params);
-    const body = z.object({ to: applicationStatusSchema, note: z.string().max(2000).optional() }).parse(req.body);
-    return service.transition(tenantCtx(req), id, body.to, body.note);
+    const body = z.object({
+      to: applicationStatusSchema, note: z.string().max(2000).optional(),
+      interview: z.object({ at: z.coerce.date({ message: 'زمان مصاحبه نامعتبر است' }), location: z.string().trim().min(2, 'مکان مصاحبه الزامی است').max(300) }).optional(),
+    }).parse(req.body);
+    return service.transition(tenantCtx(req), id, body.to, body.note, body.interview);
   });
 }

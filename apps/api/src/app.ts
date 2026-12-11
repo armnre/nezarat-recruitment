@@ -1,3 +1,5 @@
+import { appealRoutes } from './modules/appeals/routes.js';
+import { AppealService } from './modules/appeals/service.js';
 import { AdminService } from './modules/admin/service.js';
 import { adminRoutes } from './modules/admin/routes.js';
 import Fastify from 'fastify';
@@ -68,6 +70,7 @@ export async function buildApp(cfg: Config, db: Db, opts: { logger?: boolean } =
   const applications = new ApplicationService(db);
   const profiles = new ProfileService(db);
   applicationRoutes(app, { service: applications });
+  appealRoutes(app, { service: new AppealService(db, applications) });
   profileRoutes(app, { service: profiles });
   committeeRoutes(app, { service: new CommitteeService(db, applications, profiles) });
   adminRoutes(app, { service: new AdminService(db) });
