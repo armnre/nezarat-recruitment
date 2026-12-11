@@ -27,9 +27,9 @@ export const tenantAdminSchema = z.object({
   password: z.string().min(12, 'رمز عبور باید حداقل ۱۲ کاراکتر باشد').max(200),
 });
 
-export const TENANT_ROLES = ['applicant', 'committee_member', 'committee_chair', 'university_admin'] as const;
+export const TENANT_ROLES = ['applicant', 'committee_member', 'committee_chair', 'university_admin', 'graduate_studies', 'selection_core', 'supervisor'] as const;
 const COMMITTEE = ['committee_member', 'committee_chair'];
-export const userRolesSchema = z.object({ roles: z.array(z.enum(TENANT_ROLES)).max(4) });
+export const userRolesSchema = z.object({ roles: z.array(z.enum(TENANT_ROLES)).max(7) });
 export const createUserSchema = z.object({
   tenantId: z.string().uuid('دانشگاه را انتخاب کنید'),
   fullName: z.string().trim().min(2, 'نام و نام خانوادگی الزامی است').max(120),

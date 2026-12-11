@@ -11,7 +11,7 @@ const softDelete = () => ({ deletedAt: timestamp('deleted_at', { withTimezone: t
 const tenantRef = () => uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'restrict' });
 
 export const applicationStatus = pgEnum('application_status', [
-  'draft', 'submitted', 'screening', 'incomplete', 'committee_review', 'interview', 'scored', 'accepted', 'rejected', 'reserve', 'withdrawn',
+  'draft', 'submitted', 'screening', 'incomplete', 'graduate_review', 'committee_review', 'interview', 'scored', 'selection_review', 'accepted', 'rejected', 'reserve', 'withdrawn',
 ]);
 export const callStatus = pgEnum('call_status', ['draft', 'published', 'closed']);
 export const jobStatus = pgEnum('job_status', ['pending', 'running', 'done', 'failed']);
@@ -102,7 +102,7 @@ export const calls = pgTable('calls', {
   title: text('title').notNull(), description: text('description').notNull().default(''),
   opensAt: timestamp('opens_at', { withTimezone: true }).notNull(), closesAt: timestamp('closes_at', { withTimezone: true }).notNull(),
   status: callStatus('status').notNull().default('draft'), capacity: integer('capacity'),
-  workflow: jsonb('workflow').$type<{ interview: boolean; minReviewers: number }>().notNull().default({ interview: true, minReviewers: 2 }),
+  workflow: jsonb('workflow').$type<{ interview: boolean; minReviewers: number; graduateReview?: boolean; selectionReview?: boolean }>().notNull().default({ interview: true, minReviewers: 2 }),
   createdBy: uuid('created_by').references(() => users.id), ...ts(), ...softDelete(),
 }, (t) => [index('calls_tenant_status').on(t.tenantId, t.status)]);
 export const callRequiredDocuments = pgTable('call_required_documents', {

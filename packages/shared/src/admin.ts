@@ -10,7 +10,7 @@ export const callInputSchema = z.object({
   opensAt: z.coerce.date({ invalid_type_error: 'تاریخ شروع نامعتبر است' }),
   closesAt: z.coerce.date({ invalid_type_error: 'تاریخ پایان نامعتبر است' }),
   capacity: z.coerce.number().int().min(1).max(10000).nullable().optional(),
-  workflow: z.object({ interview: z.boolean(), minReviewers: z.coerce.number().int().min(1, 'حداقل یک داور').max(10) }),
+  workflow: z.object({ interview: z.boolean(), graduateReview: z.boolean().default(false), selectionReview: z.boolean().default(false), minReviewers: z.coerce.number().int().min(1, 'حداقل یک داور').max(10) }),
   requiredDocuments: z.array(z.object({
     key: z.string().trim().regex(/^[a-z0-9_]{2,40}$/, 'کلید مدرک باید لاتین و بدون فاصله باشد'),
     title: z.string().trim().min(2, 'عنوان مدرک را وارد کنید').max(200),

@@ -7,7 +7,10 @@ export const ROLES = {
   committee_member: 'عضو کمیته',
   committee_chair: 'رئیس کمیته',
   university_admin: 'مدیر دانشگاه',
-  super_admin: 'مدیر پلتفرم',
+  super_admin: 'مدیر ارشد سامانه',
+  graduate_studies: 'تحصیلات تکمیلی',
+  selection_core: 'هستهٔ گزینش',
+  supervisor: 'ناظر',
 } as const;
 
 export const PERMISSIONS: Record<string, string> = {
@@ -24,14 +27,21 @@ export const PERMISSIONS: Record<string, string> = {
   'templates.manage': 'مدیریت قالب پیام‌ها',
   'reports.export': 'خروجی گزارش',
   'platform.manage': 'مدیریت پلتفرم',
+  'stage.graduate': 'تأیید مرحلهٔ تحصیلات تکمیلی',
+  'stage.selection': 'تأیید مرحلهٔ هستهٔ گزینش',
+  'audit.view': 'مشاهدهٔ رویدادنگار و نظارت',
 };
 
 const MATRIX: Record<keyof typeof ROLES, string[]> = {
   applicant: ['profile.own', 'applications.own'],
   committee_member: ['applications.view_assigned', 'evaluations.score'],
   committee_chair: ['applications.view_assigned', 'evaluations.score', 'evaluations.finalize', 'applications.change_status'],
-  university_admin: ['applications.view_all', 'applications.change_status', 'calls.manage', 'org.manage', 'members.manage', 'templates.manage', 'reports.export', 'evaluations.finalize'],
-  super_admin: ['platform.manage'],
+  university_admin: ['applications.view_all', 'applications.change_status', 'calls.manage', 'org.manage', 'members.manage', 'templates.manage', 'reports.export', 'evaluations.finalize', 'stage.graduate', 'stage.selection', 'audit.view'],
+  graduate_studies: ['applications.view_all', 'stage.graduate'],
+  selection_core: ['applications.view_all', 'stage.selection'],
+  supervisor: ['applications.view_all', 'reports.export', 'audit.view'],
+  // مدیر ارشد = مدیر پلتفرم + همهٔ اختیارات مدیر دانشگاه
+  super_admin: Object.keys(PERMISSIONS).filter((p) => p !== 'profile.own' && p !== 'applications.own'),
 };
 
 export const ROLE_PERMISSIONS = MATRIX;

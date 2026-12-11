@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { canTransition, STATUS_LABELS_FA, type ApplicationStatus } from '@nezarat/shared';
+import { canTransition, STAGE_PERMISSION, STATUS_LABELS_FA, type ApplicationStatus } from '@nezarat/shared';
+import { useMe } from '../../lib/auth';
 import { api, ApiError } from '../../lib/api';
 import { jDate } from '../../lib/format';
 import type { Dossier, HistoryRow } from '../../lib/types';
@@ -9,7 +10,7 @@ import { Dialog } from '../../components/dialog';
 import { toast } from '../../components/toast';
 
 /** Staff status moves. «scored» goes through the committee finalize flow, so it's not offered here. */
-const STAFF_MOVES: ApplicationStatus[] = ['screening', 'incomplete', 'committee_review', 'interview', 'accepted', 'reserve', 'rejected'];
+const STAFF_MOVES: ApplicationStatus[] = ['screening', 'incomplete', 'graduate_review', 'committee_review', 'interview', 'selection_review', 'accepted', 'reserve', 'rejected'];
 const NEEDS_NOTE: ApplicationStatus[] = ['incomplete', 'rejected'];
 
 export function StatusActions({ d }: { d: Dossier }) {
@@ -19,7 +20,12 @@ export function StatusActions({ d }: { d: Dossier }) {
   const [to, setTo] = useState<ApplicationStatus | null>(null);
   const [note, setNote] = useState('');
   const [err, setErr] = useState('');
-  const moves = STAFF_MOVES.filter((s) => canTransition(d.application.status, s, { interview: d.call.workflow.interview }));
+  const { data: me } = useMe();
+  const perms = me?.permissions ?? [];
+  const stagePerm = STAGE_PERMISSION[d.application.status];
+  const mayAct = perms.includes('applications.change_status') || (!!stagePerm && perms.includes(stagePerm));
+  const wf = d.call.workflow;
+  const moves = mayAct ? STAFF_MOVES.filter((s) => canTransition(d.application.status, s, { interview: wf.interview, graduateReview: wf.graduateReview, selectionReview: wf.selectionReview })) : [];
   const m = useMutation({
     mutationFn: () => api(`/applications/${id}/status`, { method: 'POST', body: { to, note: note || undefined } }),
     onSuccess: () => { toast.success(`وضعیت پرونده به «${to ? STATUS_LABELS_FA[to] : ''}» تغییر کرد`); setTo(null); setNote(''); setErr(''); ['dossier', 'history', 'applications', 'queue', 'admin-stats'].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); },

@@ -15,6 +15,13 @@
       "when": 1793485854518,
       "tag": "0001_tenant_hostname",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793600000000,
+      "tag": "0002_workflow_stages",
+      "breakpoints": true
     }
   ]
 }

@@ -12,6 +12,9 @@ export const TENANT_ROLES = [
   { key: 'committee_member', label: 'عضو کمیته', hint: 'داوری پرونده‌های تخصیص‌یافته' },
   { key: 'committee_chair', label: 'رئیس کمیته', hint: 'داوری، تغییر وضعیت و تصمیم نهایی' },
   { key: 'university_admin', label: 'مدیر دانشگاه', hint: 'دسترسی کامل به پنل دانشگاه' },
+  { key: 'graduate_studies', label: 'تحصیلات تکمیلی', hint: 'بررسی سوابق تحصیلی و تأیید مرحلهٔ تحصیلات تکمیلی' },
+  { key: 'selection_core', label: 'هستهٔ گزینش', hint: 'بررسی صلاحیت عمومی و تأیید نهایی گزینش' },
+  { key: 'supervisor', label: 'ناظر', hint: 'مشاهدهٔ همهٔ پرونده‌ها و گزارش‌ها بدون امکان تغییر' },
 ] as const;
 
 function RolePicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {

@@ -15,6 +15,10 @@ describe('گردش وضعیت پرونده', () => {
   });
   it('مصاحبه در فراخوان بدون مصاحبه ممنوع است', () => {
     expect(canTransition('committee_review', 'interview', { interview: false })).toBe(false);
+    expect(canTransition('screening', 'graduate_review', { interview: true, graduateReview: true })).toBe(true);
+    expect(canTransition('screening', 'committee_review', { interview: true, graduateReview: true })).toBe(false);
+    expect(canTransition('scored', 'accepted', { interview: true, selectionReview: true })).toBe(false);
+    expect(canTransition('selection_review', 'accepted', { interview: true, selectionReview: true })).toBe(true);
   });
 });
 

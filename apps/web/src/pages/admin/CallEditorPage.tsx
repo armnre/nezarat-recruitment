@@ -13,14 +13,14 @@ import { toast } from '../../components/toast';
 const MIME_LABEL: Record<string, string> = { 'application/pdf': 'PDF', 'image/jpeg': 'JPG', 'image/png': 'PNG' };
 type Doc = CallInput['requiredDocuments'][number];
 type Crit = { title: string; category: string; maxScore: string; weight: string };
-type Form = { title: string; description: string; departmentId: string; opensAt: string | null; closesAt: string | null; capacity: string; interview: boolean; minReviewers: string; docs: Doc[]; criteria: Crit[] };
+type Form = { title: string; description: string; departmentId: string; opensAt: string | null; closesAt: string | null; capacity: string; interview: boolean; graduateReview: boolean; selectionReview: boolean; minReviewers: string; docs: Doc[]; criteria: Crit[] };
 
-const empty: Form = { title: '', description: '', departmentId: '', opensAt: null, closesAt: null, capacity: '', interview: true, minReviewers: '2',
+const empty: Form = { title: '', description: '', departmentId: '', opensAt: null, closesAt: null, capacity: '', interview: true, graduateReview: false, selectionReview: false, minReviewers: '2',
   docs: [{ key: 'cv', title: 'رزومه', mimeTypes: ['application/pdf'], maxSizeMb: 5, required: true }], criteria: [{ title: 'سوابق پژوهشی', category: '', maxScore: '40', weight: '1' }] };
 
 const toForm = (c: AdminCall): Form => ({
   title: c.title, description: c.description, departmentId: c.departmentId ?? '', opensAt: c.opensAt.slice(0, 10), closesAt: c.closesAt.slice(0, 10),
-  capacity: c.capacity ? String(c.capacity) : '', interview: c.workflow.interview, minReviewers: String(c.workflow.minReviewers),
+  capacity: c.capacity ? String(c.capacity) : '', interview: c.workflow.interview, graduateReview: !!c.workflow.graduateReview, selectionReview: !!c.workflow.selectionReview, minReviewers: String(c.workflow.minReviewers),
   docs: c.requiredDocuments.map((d) => ({ key: d.key, title: d.title, mimeTypes: d.mimeTypes as Doc['mimeTypes'], maxSizeMb: d.maxSizeMb, required: d.required })),
   criteria: c.criteria.map((x) => ({ title: x.title, category: x.category ?? '', maxScore: String(x.maxScore), weight: String(Number(x.weight)) })),
 });
@@ -50,7 +50,7 @@ export default function CallEditorPage() {
     const parsed = callInputSchema.safeParse({
       title: f.title, description: f.description, departmentId: f.departmentId || null,
       opensAt: `${f.opensAt}T00:00:00+03:30`, closesAt: `${f.closesAt}T23:59:59+03:30`, capacity: f.capacity || null,
-      workflow: { interview: f.interview, minReviewers: f.minReviewers }, requiredDocuments: f.docs,
+      workflow: { interview: f.interview, graduateReview: f.graduateReview, selectionReview: f.selectionReview, minReviewers: f.minReviewers }, requiredDocuments: f.docs,
       criteria: f.criteria.map((c) => ({ title: c.title, category: c.category || null, maxScore: c.maxScore, weight: c.weight })),
     });
     if (!parsed.success) { setOk(''); return setErr(parsed.error.issues[0]?.message ?? 'اطلاعات نامعتبر است'); }
@@ -82,6 +82,8 @@ export default function CallEditorPage() {
           <Field label="تاریخ پایان"><JalaliDateInput value={f.closesAt} onChange={(v) => set('closesAt', v)} minYear={1403} /></Field>
           <Field label="حداقل تعداد داور هر پرونده"><Input inputMode="numeric" dir="ltr" value={f.minReviewers} onChange={(e) => set('minReviewers', e.target.value)} /></Field>
           <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" checked={f.interview} onChange={(e) => set('interview', e.target.checked)} className="h-4 w-4 accent-[hsl(var(--primary))]" />مرحلهٔ مصاحبه دارد</label>
+          <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" checked={f.graduateReview} onChange={(e) => set('graduateReview', e.target.checked)} className="h-4 w-4 accent-[hsl(var(--primary))]" />بررسی تحصیلات تکمیلی پیش از کمیته</label>
+          <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" checked={f.selectionReview} onChange={(e) => set('selectionReview', e.target.checked)} className="h-4 w-4 accent-[hsl(var(--primary))]" />تأیید هستهٔ گزینش پیش از تصمیم نهایی</label>
         </CardContent></Card>
 
         {locked && <Alert><span className="inline-flex items-center gap-2"><Lock className="h-4 w-4" />این فراخوان درخواست دریافت کرده؛ مدارک و معیارها قفل شده‌اند و فقط مشخصات قابل تغییر است.</span></Alert>}

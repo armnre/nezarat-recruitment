@@ -1,5 +1,5 @@
 import { and, desc, eq, gte, lte } from 'drizzle-orm';
-import { canTransition, type ApplicationStatus } from '@nezarat/shared';
+import { canTransition, STAGE_PERMISSION, type ApplicationStatus } from '@nezarat/shared';
 import type { Db } from '../../db/client.js';
 import { applicantProfiles, applications, applicationStatusHistory, callRequiredDocuments, calls, documents, users } from '../../db/schema.js';
 import { isNull, inArray } from 'drizzle-orm';
@@ -54,10 +54,15 @@ export class ApplicationService {
     const app = await this.get(ctx, id);
     const isOwner = app.applicantId === ctx.userId;
     if (isOwner && !APPLICANT_MOVES.includes(to)) throw Errors.forbidden();
-    if (!isOwner) requirePermission(ctx, 'applications.change_status');
+    if (!isOwner) {
+      const stagePerm = STAGE_PERMISSION[app.status];
+      const allowed = ctx.permissions.includes('applications.change_status') || (!!stagePerm && ctx.permissions.includes(stagePerm));
+      if (!allowed) requirePermission(ctx, 'applications.change_status');
+    }
 
     const [call] = await this.db.select({ workflow: calls.workflow }).from(calls).where(eq(calls.id, app.callId));
-    if (!canTransition(app.status, to, { interview: call?.workflow.interview ?? true })) throw invalidTransition();
+    const wf = call?.workflow;
+    if (!canTransition(app.status, to, { interview: wf?.interview ?? true, graduateReview: wf?.graduateReview ?? false, selectionReview: wf?.selectionReview ?? false })) throw invalidTransition();
 
     if (to === 'submitted') await this.assertReadyToSubmit(ctx, app);
 

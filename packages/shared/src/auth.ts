@@ -28,7 +28,8 @@ export const passwordLoginSchema = z.object({
   tenantSlug: z.string().optional(),
 });
 
-export type RoleKey = 'applicant' | 'committee_member' | 'committee_chair' | 'university_admin' | 'super_admin';
+export type RoleKey = 'applicant' | 'committee_member' | 'committee_chair' | 'university_admin' | 'super_admin'
+  | 'graduate_studies' | 'selection_core' | 'supervisor';
 
 export interface MeResponse {
   id: string;

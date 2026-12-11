@@ -25,6 +25,8 @@ const RolesPage = lazy(() => import('./pages/admin/RolesPage'));
 const OrgPage = lazy(() => import('./pages/admin/OrgPage'));
 const ReportsPage = lazy(() => import('./pages/admin/ReportsPage'));
 const TemplatesPage = lazy(() => import('./pages/admin/TemplatesPage'));
+const ReviewLayout = lazy(() => import('./pages/review/ReviewLayout'));
+const ReviewQueuePage = lazy(() => import('./pages/review/ReviewQueuePage'));
 const TenantsPage = lazy(() => import('./pages/platform/TenantsPage'));
 const PlatformUsersPage = lazy(() => import('./pages/platform/PlatformUsersPage'));
 const PerformancePage = lazy(() => import('./pages/platform/PerformancePage'));
@@ -46,6 +48,7 @@ function Home() {
   if (!me) return <Navigate to="/login" replace />;
   if (me.roles.includes('super_admin') || me.roles.includes('university_admin')) return <Navigate to="/admin" replace />;
   if (me.roles.includes('committee_member') || me.roles.includes('committee_chair')) return <Navigate to="/committee" replace />;
+  if (me.roles.some((r) => ['graduate_studies', 'selection_core', 'supervisor'].includes(r))) return <Navigate to="/review" replace />;
   if (canManage(me.permissions)) return <Navigate to="/committee/queue" replace />;
   if (me.roles.includes('applicant')) return <Navigate to="/applicant" replace />;
   return <Navigate to="/login" replace />;
@@ -92,6 +95,10 @@ export default function App() {
         <Route path="roles" element={<RolesPage />} />
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="reports" element={<ReportsPage />} />
+      </Route>
+      <Route path="/review" element={<RequireRole role={['graduate_studies', 'selection_core', 'supervisor']}><ReviewLayout /></RequireRole>}>
+        <Route index element={<ReviewQueuePage />} />
+        <Route path="applications/:id" element={<DossierPage />} />
       </Route>
       <Route path="/platform" element={<RequireRole role="super_admin"><AdminLayout /></RequireRole>}>
         <Route index element={<TenantsPage />} />

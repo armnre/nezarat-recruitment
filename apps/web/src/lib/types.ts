@@ -34,7 +34,7 @@ export type Assignment = {
 };
 export type Evaluation = { id: string; comment: string | null; recommendation: string | null; totalScore: string | null; submittedAt: string | null };
 export type Dossier = {
-  application: Application; call: { id: string; title: string; workflow: { interview: boolean; minReviewers: number } };
+  application: Application; call: { id: string; title: string; workflow: { interview: boolean; minReviewers: number; graduateReview?: boolean; selectionReview?: boolean } };
   applicant: { fullName: string; mobile: string | null; email: string | null };
   profile: Profile | null; resume: Record<ResumeSection, ResumeItem[]> | null; documents: DocRow[];
   criteria: Criterion[]; canManage: boolean;
@@ -59,7 +59,7 @@ export type AdminStats = {
 export type AdminCallRow = { id: string; title: string; status: 'draft' | 'published' | 'closed'; opensAt: string; closesAt: string; capacity: number | null; departmentName: string | null; applications: number };
 export type AdminCall = {
   id: string; title: string; description: string; departmentId: string | null; opensAt: string; closesAt: string; capacity: number | null;
-  status: 'draft' | 'published' | 'closed'; workflow: { interview: boolean; minReviewers: number }; structureLocked: boolean;
+  status: 'draft' | 'published' | 'closed'; workflow: { interview: boolean; minReviewers: number; graduateReview?: boolean; selectionReview?: boolean }; structureLocked: boolean;
   requiredDocuments: RequiredDoc[]; criteria: Criterion[];
 };
 export type OrgFaculty = { id: string; name: string; departments: { id: string; name: string }[] };

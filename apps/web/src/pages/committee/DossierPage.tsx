@@ -22,7 +22,7 @@ export default function DossierPage() {
   if (!d) return <Alert tone="error">{(error as Error)?.message ?? 'پرونده یافت نشد'}</Alert>;
   return (
     <>
-      <Link to={isAdmin && location.pathname.startsWith('/admin') ? '/admin/applications' : d.canManage && !d.mine ? '/committee/queue' : '/committee'} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowRight className="h-4 w-4" />بازگشت</Link>
+      <Link to={location.pathname.startsWith('/review') ? '/review' : isAdmin && location.pathname.startsWith('/admin') ? '/admin/applications' : d.canManage && !d.mine ? '/committee/queue' : '/committee'} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowRight className="h-4 w-4" />بازگشت</Link>
       <div className="mb-6">
         <div className="flex items-center gap-3"><Avatar name={d.applicant.fullName} className="h-12 w-12 text-base" /><h1 className="text-2xl font-bold">{d.applicant.fullName || 'متقاضی'}</h1></div>
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><StatusBadge status={d.application.status} /><span>{d.call.title}</span>{d.application.submittedAt && <span>· ارسال {jDate(d.application.submittedAt)}</span>}</div>
@@ -31,7 +31,7 @@ export default function DossierPage() {
         <DossierView d={d} />
         <div className="space-y-5">
           {d.mine && <EvaluationForm key={d.mine.evaluation?.submittedAt ?? 'draft'} d={d} />}
-          {me?.permissions.includes('applications.change_status') && <StatusActions d={d} />}
+          {(['applications.change_status', 'stage.graduate', 'stage.selection', 'audit.view'] as const).some((p) => me?.permissions.includes(p)) && <StatusActions d={d} />}
           {d.canManage && <SummaryPanel d={d} />}
           {!d.mine && !d.canManage && <Alert>این پرونده به شما تخصیص داده نشده است.</Alert>}
         </div>

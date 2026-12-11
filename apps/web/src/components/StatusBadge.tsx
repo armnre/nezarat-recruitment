@@ -7,6 +7,8 @@ const tone: Record<ApplicationStatus, string> = {
   submitted: 'bg-info/10 text-info ring-info/20',
   screening: 'bg-info/10 text-info ring-info/20',
   incomplete: 'bg-warning/10 text-warning ring-warning/25',
+  graduate_review: 'bg-info/10 text-info ring-info/20',
+  selection_review: 'bg-primary/10 text-primary ring-primary/20',
   committee_review: 'bg-accent/15 text-accent-foreground ring-accent/30',
   interview: 'bg-accent/15 text-accent-foreground ring-accent/30',
   scored: 'bg-primary/10 text-primary ring-primary/20',
