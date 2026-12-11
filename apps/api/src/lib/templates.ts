@@ -10,6 +10,7 @@ export interface Rendered { subject: string; body: string }
 export const DEFAULT_TEMPLATES: Record<string, { subject: string; body: string }> = {
   status: { subject: 'تغییر وضعیت پرونده', body: '{{tenant}}: وضعیت پروندهٔ شما به «{{statusLabel}}» تغییر کرد.' },
   'committee.assigned': { subject: 'پرونده جدید برای ارزیابی', body: '{{tenant}}: یک پرونده برای ارزیابی به شما تخصیص داده شد.' },
+  'stage.pending': { subject: 'پرونده منتظر بررسی', body: '{{tenant}}: یک پرونده در مرحلهٔ «{{stage}}» منتظر بررسی شماست.' },
   'committee.due': { subject: 'یادآوری مهلت ارزیابی', body: '{{tenant}}: مهلت ارزیابی پرونده تخصیص‌یافته فردا به پایان می‌رسد.' },
 };
 

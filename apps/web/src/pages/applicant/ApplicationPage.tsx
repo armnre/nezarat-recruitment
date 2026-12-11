@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Download, FileUp, Send, Trash2, Undo2 } from 'lucide-react';
 import { STATUS_LABELS_FA } from '@nezarat/shared';
+import { ProgressStepper } from './ProgressStepper';
 import { api, ApiError } from '../../lib/api';
 import { fa, fileSize, jDate } from '../../lib/format';
 import type { Application, CallDetail, DocRow, HistoryRow, RequiredDoc } from '../../lib/types';
@@ -32,7 +33,7 @@ export default function ApplicationPage() {
   const editable = a.status === 'draft' || a.status === 'incomplete';
   const reqDocs = (call.data?.requiredDocuments ?? []).filter((r) => r.required);
   const missing = reqDocs.filter((r) => !docs.data?.some((d) => d.requiredDocumentId === r.id));
-  const canWithdraw = !['scored', 'accepted', 'rejected', 'reserve', 'withdrawn'].includes(a.status);
+  const canWithdraw = !['scored', 'selection_review', 'accepted', 'rejected', 'reserve', 'withdrawn'].includes(a.status);
 
   return (
     <>
@@ -49,6 +50,7 @@ export default function ApplicationPage() {
           <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${reqDocs.length ? ((reqDocs.length - missing.length) / reqDocs.length) * 100 : 100}%` }} /></div>
         </div>
       )}
+      <ProgressStepper status={a.status} />
       {error && <div className="mb-4"><Alert tone="error">{error}</Alert></div>}
       {a.decisionNote && ['incomplete', 'rejected', 'accepted', 'reserve', 'scored'].includes(a.status) && <Alert tone={a.status === 'incomplete' ? 'warning' : 'info'} className="mb-4"><b>توضیح {a.status === 'incomplete' ? 'کارشناس' : 'کمیته'}:</b> {a.decisionNote}</Alert>}
 

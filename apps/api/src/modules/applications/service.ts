@@ -1,7 +1,13 @@
 import { and, desc, eq, gte, lte } from 'drizzle-orm';
 import { canTransition, STAGE_PERMISSION, type ApplicationStatus } from '@nezarat/shared';
 import type { Db } from '../../db/client.js';
-import { applicantProfiles, applications, applicationStatusHistory, callRequiredDocuments, calls, documents, users } from '../../db/schema.js';
+import { applicantProfiles, applications, applicationStatusHistory, callRequiredDocuments, calls, documents, notifications, roles, userRoles, users } from '../../db/schema.js';
+
+/** مسئول هر مرحله؛ با ورود پرونده به مرحله، به این نقش‌ها اطلاع داده می‌شود. */
+const STAGE_OWNERS: Partial<Record<ApplicationStatus, { role: string; title: string }>> = {
+  graduate_review: { role: 'graduate_studies', title: 'بررسی تحصیلات تکمیلی' },
+  selection_review: { role: 'selection_core', title: 'بررسی هستهٔ گزینش' },
+};
 import { isNull, inArray } from 'drizzle-orm';
 import { requirePermission, scoped, type TenantContext } from '../../lib/tenant.js';
 import { AppError, Errors } from '../../lib/errors.js';
@@ -78,6 +84,18 @@ export class ApplicationService {
       const payload = { userId: app.applicantId, templateKey: `status.${to}`, params: { status: to } };
       if (u?.mobile) await enqueue(tx, 'sms.notify', { ...payload, mobile: u.mobile }, { tenantId: ctx.tenantId });
       if (u?.email) await enqueue(tx, 'email.send', { ...payload, to: u.email }, { tenantId: ctx.tenantId });
+      const owner = STAGE_OWNERS[to];
+      if (owner) {
+        const staff = await tx.select({ id: users.id, mobile: users.mobile, email: users.email }).from(userRoles)
+          .innerJoin(roles, eq(roles.id, userRoles.roleId)).innerJoin(users, eq(users.id, userRoles.userId))
+          .where(and(eq(roles.key, owner.role), eq(users.tenantId, ctx.tenantId)));
+        for (const s of staff) {
+          await tx.insert(notifications).values({ tenantId: ctx.tenantId, userId: s.id, channel: 'inapp', title: `پرونده جدید در مرحلهٔ ${owner.title}`, body: 'یک پرونده منتظر بررسی شماست.' });
+          const sp = { userId: s.id, templateKey: 'stage.pending', params: { applicationId: id, stage: owner.title } };
+          if (s.mobile) await enqueue(tx, 'sms.notify', { ...sp, mobile: s.mobile }, { tenantId: ctx.tenantId });
+          if (s.email) await enqueue(tx, 'email.send', { ...sp, to: s.email }, { tenantId: ctx.tenantId });
+        }
+      }
       return updated;
     });
   }

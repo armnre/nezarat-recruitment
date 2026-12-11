@@ -12,8 +12,9 @@ import { StatusBadge } from '../../components/StatusBadge';
 
 const PIPE: { label: string; statuses: ApplicationStatus[]; color: string }[] = [
   { label: 'ارسال‌شده', statuses: ['submitted', 'screening', 'incomplete'], color: 'hsl(var(--info))' },
+  { label: 'تحصیلات تکمیلی', statuses: ['graduate_review'], color: 'hsl(var(--warning))' },
   { label: 'بررسی کمیته', statuses: ['committee_review', 'interview'], color: 'hsl(var(--primary))' },
-  { label: 'امتیازدهی‌شده', statuses: ['scored'], color: 'hsl(var(--accent))' },
+  { label: 'امتیازدهی / هستهٔ گزینش', statuses: ['scored', 'selection_review'], color: 'hsl(var(--accent))' },
   { label: 'پذیرفته / ذخیره', statuses: ['accepted', 'reserve'], color: 'hsl(var(--success))' },
   { label: 'رد / انصراف', statuses: ['rejected', 'withdrawn'], color: 'hsl(var(--destructive))' },
 ];

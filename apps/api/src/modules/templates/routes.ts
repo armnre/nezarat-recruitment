@@ -10,9 +10,9 @@ import { tenantCtx } from '../../plugins/auth.js';
 
 /** کلیدهای قابل تنظیم: وضعیت‌های پرونده + رویدادهای کمیته. */
 export const TEMPLATE_KEYS = [
-  'status.submitted', 'status.screening', 'status.incomplete', 'status.committee_review', 'status.interview',
-  'status.scored', 'status.accepted', 'status.rejected', 'status.reserve', 'status.withdrawn',
-  'committee.assigned', 'committee.due',
+  'status.submitted', 'status.screening', 'status.incomplete', 'status.graduate_review', 'status.committee_review', 'status.interview',
+  'status.scored', 'status.selection_review', 'status.accepted', 'status.rejected', 'status.reserve', 'status.withdrawn',
+  'committee.assigned', 'committee.due', 'stage.pending',
 ] as const;
 
 const templateSchema = z.object({

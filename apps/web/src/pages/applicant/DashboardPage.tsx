@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, EmptyState, LinkButton, PageT
 import { StatusBadge } from '../../components/StatusBadge';
 
 const STEPS = ['اطلاعات هویتی', 'سوابق تحصیلی', 'اطلاعات خانوادگی'];
-const ACTIVE = ['submitted', 'screening', 'incomplete', 'committee_review', 'interview', 'scored'];
+const ACTIVE = ['submitted', 'screening', 'incomplete', 'graduate_review', 'committee_review', 'interview', 'scored', 'selection_review'];
 
 export default function DashboardPage() {
   const profile = useQuery({ queryKey: ['profile'], queryFn: () => api<ProfileResponse>('/profile') });

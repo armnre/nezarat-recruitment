@@ -154,6 +154,10 @@ export class CommitteeService {
     if (!canManage(ctx)) throw Errors.forbidden();
     const app = await this.apps.get(ctx, applicationId);
     if (!['screening', ...REVIEWABLE].includes(app.status)) throw Errors.validation('در این وضعیت امکان تخصیص داور وجود ندارد');
+    if (app.status === 'screening') {
+      const [c] = await this.db.select({ workflow: calls.workflow }).from(calls).where(eq(calls.id, app.callId));
+      if (c?.workflow.graduateReview) throw Errors.validation('این فراخوان مرحلهٔ تحصیلات تکمیلی دارد؛ ابتدا پرونده را به تحصیلات تکمیلی ارجاع دهید');
+    }
     const members = await this.db.select({ id: committeeMembers.id, userId: committeeMembers.userId, mobile: users.mobile }).from(committeeMembers).innerJoin(users, eq(users.id, committeeMembers.userId))
       .where(and(eq(committeeMembers.tenantId, ctx.tenantId), eq(committeeMembers.active, true), inArray(committeeMembers.id, memberIds)));
     if (members.length !== new Set(memberIds).size) throw Errors.validation('داور انتخاب‌شده نامعتبر است');
