@@ -4,6 +4,7 @@ import type { Db } from '../../db/client.js';
 import { applicantProfiles, applications, applicationStatusHistory, callRequiredDocuments, calls, documents, notifications, roles, userRoles, users } from '../../db/schema.js';
 
 /** مسئول هر مرحله؛ با ورود پرونده به مرحله، به این نقش‌ها اطلاع داده می‌شود. */
+export const STAGE_REMINDER_DAYS = 3;
 const STAGE_OWNERS: Partial<Record<ApplicationStatus, { role: string; title: string }>> = {
   graduate_review: { role: 'graduate_studies', title: 'بررسی تحصیلات تکمیلی' },
   selection_review: { role: 'selection_core', title: 'بررسی هستهٔ گزینش' },
@@ -94,6 +95,9 @@ export class ApplicationService {
           const sp = { userId: s.id, templateKey: 'stage.pending', params: { applicationId: id, stage: owner.title } };
           if (s.mobile) await enqueue(tx, 'sms.notify', { ...sp, mobile: s.mobile }, { tenantId: ctx.tenantId });
           if (s.email) await enqueue(tx, 'email.send', { ...sp, to: s.email }, { tenantId: ctx.tenantId });
+          // یادآوری: اگر پرونده پس از STAGE_REMINDER_DAYS هنوز در همین مرحله بود
+          if (s.mobile) await enqueue(tx, 'reminder.stage', { ...sp, templateKey: 'stage.overdue', mobile: s.mobile, status: to },
+            { tenantId: ctx.tenantId, runAt: new Date(Date.now() + STAGE_REMINDER_DAYS * 86400000) });
         }
       }
       return updated;

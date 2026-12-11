@@ -12,7 +12,7 @@ import { tenantCtx } from '../../plugins/auth.js';
 export const TEMPLATE_KEYS = [
   'status.submitted', 'status.screening', 'status.incomplete', 'status.graduate_review', 'status.committee_review', 'status.interview',
   'status.scored', 'status.selection_review', 'status.accepted', 'status.rejected', 'status.reserve', 'status.withdrawn',
-  'committee.assigned', 'committee.due', 'stage.pending',
+  'committee.assigned', 'committee.due', 'stage.pending', 'stage.overdue',
 ] as const;
 
 const templateSchema = z.object({

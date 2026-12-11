@@ -9,7 +9,7 @@ import { PLAN_LABELS, type PerfRow } from './types';
 
 export default function PerformancePage() {
   const q = useQuery({ queryKey: ['platform-perf'], queryFn: () => api<PerfRow[]>('/platform/reports/performance') });
-  if (q.isLoading) return <div className="space-y-5"><Skeleton className="h-16 w-72" /><Skeleton className="h-80" /><Skeleton className="h-48" /></div>;
+  if (q.isLoading) return <div className="space-y-5"><Skeleton className="h-16 w-full max-w-72" /><Skeleton className="h-80" /><Skeleton className="h-48" /></div>;
   const rows = q.data ?? [];
   return (
     <>

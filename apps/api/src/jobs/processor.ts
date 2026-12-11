@@ -1,6 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import type { Db } from '../db/client.js';
-import { jobs, smsLogs } from '../db/schema.js';
+import { applications, jobs, smsLogs } from '../db/schema.js';
 import type { JobType } from '../lib/queue.js';
 import { renderTemplate } from '../lib/templates.js';
 import type { Mailer } from '../providers/email.js';
@@ -67,6 +67,14 @@ export async function handleJob(deps: WorkerDeps, job: ClaimedJob): Promise<void
       const { body } = await renderTemplate(deps.db, job.tenantId, String(p.templateKey), 'sms', (p.params as Record<string, unknown>) ?? {});
       const mobile = p.mobile;
       return logSms(deps, job, job.type === 'sms.notify' ? 'notify' : 'reminder', () => deps.sms.sendText(mobile, body));
+    }
+    case 'reminder.stage': {
+      if (typeof p.mobile !== 'string' || !p.mobile) return;
+      const [a] = await deps.db.select({ status: applications.status }).from(applications).where(eq(applications.id, String(p.params && (p.params as Record<string, unknown>).applicationId)));
+      if (!a || a.status !== p.status) return; // پرونده از این مرحله خارج شده؛ یادآوری لازم نیست
+      const { body } = await renderTemplate(deps.db, job.tenantId, String(p.templateKey), 'sms', (p.params as Record<string, unknown>) ?? {});
+      const mobile = p.mobile;
+      return logSms(deps, job, 'reminder', () => deps.sms.sendText(mobile, body));
     }
     case 'email.send': {
       if (typeof p.to !== 'string') throw new Error('payload نامعتبر برای email.send');
