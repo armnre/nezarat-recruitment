@@ -7,8 +7,8 @@ export const callInputSchema = z.object({
   title: z.string().trim().min(3, 'عنوان فراخوان را وارد کنید').max(300),
   description: z.string().trim().max(20000).default(''),
   departmentId: z.string().uuid().nullable().optional(),
-  opensAt: z.coerce.date({ invalid_type_error: 'تاریخ شروع نامعتبر است' }),
-  closesAt: z.coerce.date({ invalid_type_error: 'تاریخ پایان نامعتبر است' }),
+  opensAt: z.coerce.date({ error: 'تاریخ شروع نامعتبر است' }),
+  closesAt: z.coerce.date({ error: 'تاریخ پایان نامعتبر است' }),
   capacity: z.coerce.number().int().min(1).max(10000).nullable().optional(),
   workflow: z.object({ interview: z.boolean(), graduateReview: z.boolean().default(false), selectionReview: z.boolean().default(false), minReviewers: z.coerce.number().int().min(1, 'حداقل یک داور').max(10) }),
   requiredDocuments: z.array(z.object({

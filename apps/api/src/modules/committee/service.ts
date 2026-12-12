@@ -1,3 +1,4 @@
+import { notifyRoles } from '../../lib/notify.js';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { weightedTotal, type EvaluationInput } from '@nezarat/shared';
 import type { Db } from '../../db/client.js';
@@ -118,6 +119,7 @@ export class CommitteeService {
       }
       if (input.submit) {
         await tx.update(committeeAssignments).set({ status: 'done' }).where(eq(committeeAssignments.id, as.id));
+        await notifyRoles(tx, ctx.tenantId, ['committee_chair'], 'ارزیابی جدید ثبت شد', 'یکی از داوران ارزیابی نهایی خود را برای یک پرونده ارسال کرد.', ctx.userId);
         await audit(tx, { tenantId: ctx.tenantId, actorId: ctx.userId, action: 'evaluation.submit', entity: 'evaluations', entityId: ev.id, after: { totalScore: total, applicationId: app.id }, ip: ctx.ip });
       } else if (as.status === 'pending') {
         await tx.update(committeeAssignments).set({ status: 'in_progress' }).where(eq(committeeAssignments.id, as.id));

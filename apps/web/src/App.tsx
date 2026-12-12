@@ -4,6 +4,8 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useMe } from './lib/auth';
 import LoginPage from './pages/LoginPage';
+import NotFoundPage from './pages/NotFoundPage';
+import { OfflineBanner } from './components/OfflineBanner';
 const ApplicantLayout = lazy(() => import('./pages/applicant/ApplicantLayout'));
 const DashboardPage = lazy(() => import('./pages/applicant/DashboardPage'));
 const ProfilePage = lazy(() => import('./pages/applicant/ProfilePage'));
@@ -68,6 +70,7 @@ export default function App() {
   if (isLoading) return <FullPageLoader />;
   return (
     <ErrorBoundary>
+    <OfflineBanner />
     <Suspense fallback={<FullPageLoader />}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
@@ -108,7 +111,8 @@ export default function App() {
         <Route path="users" element={<PlatformUsersPage />} />
         <Route path="performance" element={<PerformancePage />} />
       </Route>
-      <Route path="*" element={<Home />} />
+      <Route path="/" element={<Home />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
     </Suspense>
     </ErrorBoundary>

@@ -7,7 +7,7 @@ const optDate = z.preprocess((v) => (v === '' ? null : v), isoDate.nullable().op
 /** '' / null / undefined → null; otherwise coerced number within bounds. */
 const optNum = (min: number, max: number, int = false) =>
   z.preprocess((v) => (v === '' || v == null ? null : typeof v === 'string' ? Number(toLatinDigits(v)) : v),
-    (int ? z.number({ invalid_type_error: 'عدد معتبر وارد کنید' }).int('عدد صحیح وارد کنید') : z.number({ invalid_type_error: 'عدد معتبر وارد کنید' }))
+    (int ? z.number({ error: 'عدد معتبر وارد کنید' }).int('عدد صحیح وارد کنید') : z.number({ error: 'عدد معتبر وارد کنید' }))
       .min(min, `حداقل ${min}`).max(max, `حداکثر ${max}`).nullable());
 
 /** Iranian national code checksum. */

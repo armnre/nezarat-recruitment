@@ -9,7 +9,7 @@ export const RECOMMENDATION_LABELS_FA: Record<Recommendation, string> = {
 
 const scoreValue = z.preprocess(
   (v) => (typeof v === 'string' ? (v.trim() === '' ? undefined : Number(toLatinDigits(v.trim()))) : v),
-  z.number({ required_error: 'امتیاز را وارد کنید', invalid_type_error: 'امتیاز باید عدد باشد' }).min(0, 'امتیاز نمی‌تواند منفی باشد'),
+  z.number({ error: (i) => (i.input === undefined ? 'امتیاز را وارد کنید' : 'امتیاز باید عدد باشد') }).min(0, 'امتیاز نمی‌تواند منفی باشد'),
 );
 
 export const evaluationSchema = z.object({

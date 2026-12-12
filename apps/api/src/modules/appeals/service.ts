@@ -5,6 +5,7 @@ import { requirePermission, scoped, type TenantContext } from '../../lib/tenant.
 import { Errors } from '../../lib/errors.js';
 import { audit } from '../../lib/audit.js';
 import { enqueue } from '../../lib/queue.js';
+import { notifyRoles, notifyUser } from '../../lib/notify.js';
 import type { ApplicationService } from '../applications/service.js';
 
 /** مهلت ثبت اعتراض پس از اعلام نتیجه (روز). */
@@ -35,6 +36,7 @@ export class AppealService {
     return this.db.transaction(async (tx) => {
       const [row] = await tx.insert(appeals).values({ tenantId: ctx.tenantId, applicationId, applicantId: ctx.userId, body }).returning();
       await audit(tx, { tenantId: ctx.tenantId, actorId: ctx.userId, action: 'appeal.file', entity: 'appeals', entityId: row.id, after: { applicationId }, ip: ctx.ip });
+      await notifyRoles(tx, ctx.tenantId, ['university_admin'], 'اعتراض جدید ثبت شد', 'یک متقاضی به نتیجهٔ پرونده‌اش اعتراض کرده است؛ از بخش «اعتراض‌ها» رسیدگی کنید.');
       return row;
     });
   }
@@ -69,6 +71,7 @@ export class AppealService {
       const payload = { userId: a.applicantId, templateKey: 'appeal.decided', params: { decisionLabel: decision === 'accepted' ? 'پذیرفته شد و پرونده برای بازبینی ارجاع شد' : 'بررسی و رد شد' } };
       if (u?.mobile) await enqueue(tx, 'sms.notify', { ...payload, mobile: u.mobile }, { tenantId: ctx.tenantId });
       if (u?.email) await enqueue(tx, 'email.send', { ...payload, to: u.email }, { tenantId: ctx.tenantId });
+      await notifyUser(tx, ctx.tenantId, a.applicantId, 'نتیجهٔ بررسی اعتراض', `اعتراض شما ${payload.params.decisionLabel}. پاسخ: ${response}`);
       return updated;
     });
   }

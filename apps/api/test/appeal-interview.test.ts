@@ -86,5 +86,9 @@ describe.skipIf(!TEST_DB)('مصاحبه و اعتراض', () => {
     expect((await call(admin, 'POST', `/api/v1/admin/appeals/${list[0].id}/decide`, { decision: 'rejected', response: 'تکراری' })).statusCode).toBe(409);
     const info = (await call(applicant, 'GET', `/api/v1/applications/${appId}/appeal`)).json();
     expect(info.appeal.status).toBe('accepted');
+    const titles = (s: S) => call(s, 'GET', '/api/v1/notifications').then((r) => r.json().items.map((x: { title: string }) => x.title));
+    expect(await titles(admin)).toContain('اعتراض جدید ثبت شد');
+    expect(await titles(applicant)).toContain('نتیجهٔ بررسی اعتراض');
+    expect(await titles(applicant)).toContain('وضعیت پرونده شما تغییر کرد');
   });
 });

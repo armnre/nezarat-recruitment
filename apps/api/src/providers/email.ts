@@ -1,11 +1,11 @@
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transporter } from 'nodemailer';
 import type { Config } from '../config.js';
 
 export interface MailMessage { to: string; subject: string; text: string; html?: string }
 export interface Mailer { send(msg: MailMessage): Promise<{ messageId: string | null }> }
 
 export class SmtpMailer implements Mailer {
-  private transport: nodemailer.Transporter;
+  private transport: Transporter;
   constructor(private cfg: { host: string; port: number; user?: string; pass?: string; from: string }) {
     this.transport = nodemailer.createTransport({
       host: cfg.host, port: cfg.port, secure: cfg.port === 465,

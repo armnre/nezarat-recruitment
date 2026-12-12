@@ -78,8 +78,13 @@ export function AppShell({ nav, title, subtitle, roleLabel, headerExtra, mobileT
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   useEffect(() => { setOpen(false); window.scrollTo({ top: 0 }); }, [loc.pathname]);
+  useEffect(() => {
+    const match = [...nav].sort((a, b) => b.to.length - a.to.length).find((n) => (n.end ? loc.pathname === n.to : loc.pathname.startsWith(n.to)));
+    document.title = match ? `${match.label} · ${title}` : title;
+  }, [loc.pathname, nav, title]);
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[264px_1fr]">
+      <a href="#main" className="sr-only z-[70] rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:right-4 focus:top-4">پرش به محتوای اصلی</a>
       <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen"><SidebarBody nav={nav} title={title} subtitle={subtitle} roleLabel={roleLabel} headerExtra={headerExtra} /></aside>
       <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-card/90 px-4 backdrop-blur lg:hidden">
         <D.Root open={open} onOpenChange={setOpen}>
@@ -97,7 +102,7 @@ export function AppShell({ nav, title, subtitle, roleLabel, headerExtra, mobileT
         <span className="min-w-0 flex-1 truncate font-bold">{title}</span>
         <NotificationBell />
       </header>
-      <main className={cn('min-w-0 px-4 py-5 sm:px-6 lg:px-10 lg:py-9', mobileTabs && 'pb-28 lg:pb-9')}><div key={loc.pathname} className="animate-in mx-auto max-w-6xl"><Outlet /></div></main>
+      <main id="main" tabIndex={-1} className={cn('min-w-0 px-4 py-5 sm:px-6 lg:px-10 lg:py-9', mobileTabs && 'pb-28 lg:pb-9')}><div key={loc.pathname} className="animate-in mx-auto max-w-6xl"><Outlet /></div></main>
       {mobileTabs && <MobileTabs nav={mobileTabs} />}
     </div>
   );

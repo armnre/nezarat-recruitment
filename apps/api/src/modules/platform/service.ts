@@ -42,7 +42,7 @@ export const createUserSchema = z.object({
 
 export interface PlatformCtx { userId: string; ip?: string }
 
-const uniqueViolation = (e: unknown) => (e as { code?: string }).code === '23505';
+const uniqueViolation = (e: unknown) => { const x = e as { code?: string; cause?: { code?: string } }; return x.code === '23505' || x.cause?.code === '23505'; };
 
 export class PlatformService {
   constructor(private db: Db) {}
