@@ -5,6 +5,7 @@ import { GraduationCap, LogOut, Menu, X, type LucideIcon } from 'lucide-react';
 import { useLogout, useMe } from '../lib/auth';
 import { cn, fa } from '../lib/format';
 import { Avatar } from './ui';
+import { NotificationBell } from './NotificationBell';
 
 export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; section?: string };
 
@@ -45,6 +46,7 @@ function SidebarBody({ nav, title, subtitle, roleLabel, headerExtra }: { nav: Na
         <div className="flex items-center gap-3">
           <Avatar name={me?.fullName} className="bg-accent/90 text-accent-foreground" />
           <div className="min-w-0 flex-1"><div className="truncate text-sm font-medium text-white">{name}</div><div className="truncate text-xs text-sidebar-foreground/60">{roleLabel}</div></div>
+          <NotificationBell dark />
           <button onClick={logout} className="rounded-lg p-2 text-sidebar-foreground/70 transition-colors hover:bg-white/10 hover:text-white" aria-label="خروج" title="خروج"><LogOut className="h-4 w-4" /></button>
         </div>
       </div>
@@ -92,7 +94,8 @@ export function AppShell({ nav, title, subtitle, roleLabel, headerExtra, mobileT
           </D.Portal>
         </D.Root>
         <GraduationCap className="h-6 w-6 text-primary" />
-        <span className="truncate font-bold">{title}</span>
+        <span className="min-w-0 flex-1 truncate font-bold">{title}</span>
+        <NotificationBell />
       </header>
       <main className={cn('min-w-0 px-4 py-5 sm:px-6 lg:px-10 lg:py-9', mobileTabs && 'pb-28 lg:pb-9')}><div key={loc.pathname} className="animate-in mx-auto max-w-6xl"><Outlet /></div></main>
       {mobileTabs && <MobileTabs nav={mobileTabs} />}

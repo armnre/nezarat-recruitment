@@ -1,5 +1,5 @@
 import { and, desc, eq, gte, lte } from 'drizzle-orm';
-import { canTransition, STAGE_PERMISSION, type ApplicationStatus } from '@nezarat/shared';
+import { canTransition, STAGE_PERMISSION, STATUS_LABELS_FA, type ApplicationStatus } from '@nezarat/shared';
 import type { Db } from '../../db/client.js';
 import { applicantProfiles, applications, applicationStatusHistory, callRequiredDocuments, calls, documents, notifications, roles, userRoles, users } from '../../db/schema.js';
 
@@ -87,6 +87,7 @@ export class ApplicationService {
       const payload = { userId: app.applicantId, templateKey: `status.${to}`, params: { status: to, ...(interview ? { interviewAt: interview.at.toLocaleString('fa-IR', { timeZone: 'Asia/Tehran', dateStyle: 'full', timeStyle: 'short' }), interviewLocation: interview.location } : {}) } };
       if (u?.mobile) await enqueue(tx, 'sms.notify', { ...payload, mobile: u.mobile }, { tenantId: ctx.tenantId });
       if (u?.email) await enqueue(tx, 'email.send', { ...payload, to: u.email }, { tenantId: ctx.tenantId });
+      if (!isOwner) await tx.insert(notifications).values({ tenantId: ctx.tenantId, userId: app.applicantId, channel: 'inapp', title: 'وضعیت پرونده شما تغییر کرد', body: `وضعیت جدید: ${STATUS_LABELS_FA[to]}${to === 'interview' && interview ? ` — مصاحبه در ${interview.location}` : ''}` });
       const owner = STAGE_OWNERS[to];
       if (owner) {
         const staff = await tx.select({ id: users.id, mobile: users.mobile, email: users.email }).from(userRoles)

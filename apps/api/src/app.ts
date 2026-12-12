@@ -1,3 +1,4 @@
+import { notificationRoutes } from './modules/notifications/routes.js';
 import { appealRoutes } from './modules/appeals/routes.js';
 import { AppealService } from './modules/appeals/service.js';
 import { AdminService } from './modules/admin/service.js';
@@ -77,6 +78,7 @@ export async function buildApp(cfg: Config, db: Db, opts: { logger?: boolean } =
   callRoutes(app, { service: new CallsService(db) });
   platformRoutes(app, { service: new PlatformService(db) });
   templateRoutes(app, { db });
+  notificationRoutes(app, { db });
   documentRoutes(app, { service: new DocumentService(db, cfg.UPLOAD_DIR, cfg.MAX_UPLOAD_MB) });
 
   return app;
