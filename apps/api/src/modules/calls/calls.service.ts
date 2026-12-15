@@ -1,12 +1,12 @@
 import { and, asc, desc, eq, gte, isNull, lte } from 'drizzle-orm';
 import type { Db } from '../../db/client.js';
-import { callRequiredDocuments, calls, departments, faculties, scoringCriteria, tenants } from '../../db/schema.js';
+import { callRequiredDocuments, calls, departments, faculties, programs, scoringCriteria, tenants } from '../../db/schema.js';
 import { requirePermission, scoped, type TenantContext } from '../../lib/tenant.js';
 import { Errors } from '../../lib/errors.js';
 
 const publicCols = {
   id: calls.id, title: calls.title, description: calls.description, opensAt: calls.opensAt, closesAt: calls.closesAt,
-  capacity: calls.capacity, status: calls.status, departmentName: departments.name, facultyName: faculties.name,
+  capacity: calls.capacity, status: calls.status, departmentName: departments.name, facultyName: faculties.name, programName: programs.name, programDegree: programs.degree,
 };
 
 export class CallsService {
@@ -37,6 +37,7 @@ export class CallsService {
     return this.db.select(publicCols).from(calls)
       .leftJoin(departments, eq(departments.id, calls.departmentId))
       .leftJoin(faculties, eq(faculties.id, departments.facultyId))
+      .leftJoin(programs, eq(programs.id, calls.programId))
       .where(and(eq(calls.tenantId, t.id), eq(calls.status, 'published'), isNull(calls.deletedAt), lte(calls.opensAt, now), gte(calls.closesAt, now)))
       .orderBy(desc(calls.opensAt));
   }
@@ -46,6 +47,7 @@ export class CallsService {
     const [call] = await this.db.select(publicCols).from(calls)
       .leftJoin(departments, eq(departments.id, calls.departmentId))
       .leftJoin(faculties, eq(faculties.id, departments.facultyId))
+      .leftJoin(programs, eq(programs.id, calls.programId))
       .where(scoped(ctx, calls, eq(calls.id, id))).limit(1);
     if (!call || (call.status !== 'published' && !ctx.permissions.includes('calls.manage'))) throw Errors.notFound('فراخوان');
     const [docs, criteria] = await Promise.all([

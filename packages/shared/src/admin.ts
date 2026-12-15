@@ -7,6 +7,7 @@ export const callInputSchema = z.object({
   title: z.string().trim().min(3, 'عنوان فراخوان را وارد کنید').max(300),
   description: z.string().trim().max(20000).default(''),
   departmentId: z.string().uuid().nullable().optional(),
+  programId: z.string().uuid().nullable().optional(),
   opensAt: z.coerce.date({ error: 'تاریخ شروع نامعتبر است' }),
   closesAt: z.coerce.date({ error: 'تاریخ پایان نامعتبر است' }),
   capacity: z.coerce.number().int().min(1).max(10000).nullable().optional(),
@@ -37,3 +38,39 @@ export const memberInputSchema = z.object({
 });
 
 export const orgInputSchema = z.object({ name: z.string().trim().min(2, 'نام را وارد کنید').max(200), facultyId: z.string().uuid().optional() });
+
+/** مقاطع تحصیلی رشته‌ها (ترتیب نمایش = ترتیب کلیدها). */
+export const DEGREE_LABELS = {
+  phd: 'دکتری',
+  masters: 'کارشناسی ارشد',
+  bachelor: 'کارشناسی',
+  bachelor_both: 'کارشناسی (پیوسته و ناپیوسته)',
+  bachelor_professional: 'کارشناسی ناپیوسته (مهندسی حرفه‌ای)',
+  associate_bachelor_discontinuous: 'کاردانی و کارشناسی ناپیوسته',
+  associate: 'کاردانی',
+} as const;
+export type DegreeKey = keyof typeof DEGREE_LABELS;
+export const DEGREE_KEYS = Object.keys(DEGREE_LABELS) as [DegreeKey, ...DegreeKey[]];
+
+export const programInputSchema = z.object({
+  departmentId: z.string().uuid('گروه آموزشی نامعتبر است'),
+  name: z.string().trim().min(2, 'نام رشته را وارد کنید').max(200),
+  degree: z.enum(DEGREE_KEYS, { error: 'مقطع را انتخاب کنید' }),
+  active: z.boolean().default(true),
+});
+export type ProgramInput = z.infer<typeof programInputSchema>;
+
+export const ORG_UNIT_KINDS = { presidency: 'ریاست', deputy: 'معاونت', office: 'مدیریت / دفتر', faculty: 'دانشکده', department: 'گروه آموزشی', unit: 'واحد' } as const;
+export const orgUnitInputSchema = z.object({
+  name: z.string().trim().min(2, 'نام واحد را وارد کنید').max(200),
+  parentId: z.string().uuid().nullable().optional(),
+  kind: z.enum(Object.keys(ORG_UNIT_KINDS) as [keyof typeof ORG_UNIT_KINDS, ...(keyof typeof ORG_UNIT_KINDS)[]]).default('unit'),
+});
+
+/** انتصاب رئیس دانشکده / مدیر گروه. */
+export const headInputSchema = z.object({
+  kind: z.enum(['faculty', 'department']),
+  id: z.string().uuid(),
+  mobile: mobileSchema,
+  fullName: z.string().trim().min(3, 'نام و نام خانوادگی را وارد کنید').max(120),
+});

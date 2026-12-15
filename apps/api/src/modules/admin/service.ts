@@ -5,7 +5,7 @@ import { STATUS_LABELS_FA, type ApplicationStatus } from '@nezarat/shared';
 import type { Db } from '../../db/client.js';
 import {
   applications, auditLogs, callRequiredDocuments, calls, committeeMembers, departments, documents, faculties,
-  roles, scoringCriteria, tenants, userRoles, users,
+  programs, roles, scoringCriteria, tenants, userRoles, users,
 } from '../../db/schema.js';
 import { buildCsv, buildPdf, buildXlsx } from '../../lib/reports.js';
 import { assertCallCapacity } from '../../lib/subscription.js';
@@ -64,12 +64,12 @@ export class AdminService {
 
   // ---------- Calls ----------
   listCalls(ctx: TenantContext) {
-    if (!ctx.permissions.includes('applications.view_all')) requirePermission(ctx, 'calls.manage');
+    if (!ctx.permissions.includes('applications.view_all') && !ctx.permissions.includes('applications.view_scoped')) requirePermission(ctx, 'calls.manage');
     return this.db.select({
       id: calls.id, title: calls.title, status: calls.status, opensAt: calls.opensAt, closesAt: calls.closesAt, capacity: calls.capacity,
-      departmentName: departments.name,
+      departmentName: departments.name, programName: programs.name, programDegree: programs.degree,
       applications: sql<number>`(select count(*)::int from applications a where a.call_id = ${calls.id} and a.status <> 'draft' and a.deleted_at is null)`,
-    }).from(calls).leftJoin(departments, eq(departments.id, calls.departmentId))
+    }).from(calls).leftJoin(departments, eq(departments.id, calls.departmentId)).leftJoin(programs, eq(programs.id, calls.programId))
       .where(scoped(ctx, calls)).orderBy(desc(calls.createdAt));
   }
 
@@ -100,9 +100,15 @@ export class AdminService {
     requirePermission(ctx, 'calls.manage');
     if (!id) await assertCallCapacity(this.db, ctx.tenantId);
     await this.assertDepartment(ctx, input.departmentId);
+    if (input.programId) {
+      const [p] = await this.db.select({ d: programs.departmentId }).from(programs).where(scoped(ctx, programs, eq(programs.id, input.programId)));
+      if (!p) throw Errors.validation('رشته نامعتبر است');
+      if (input.departmentId && p.d !== input.departmentId) throw Errors.validation('رشته باید از همان گروه آموزشی فراخوان باشد');
+      if (!input.departmentId) input = { ...input, departmentId: p.d };
+    }
     const locked = id ? await this.structureLocked(id) : false;
     const before = id ? await this.getCall(ctx, id) : null;
-    const meta = { title: input.title, description: input.description, departmentId: input.departmentId ?? null, opensAt: input.opensAt, closesAt: input.closesAt, capacity: input.capacity ?? null, workflow: input.workflow };
+    const meta = { title: input.title, description: input.description, departmentId: input.departmentId ?? null, programId: input.programId ?? null, opensAt: input.opensAt, closesAt: input.closesAt, capacity: input.capacity ?? null, workflow: input.workflow };
     const callId = await this.db.transaction(async (tx) => {
       const [row] = id
         ? await tx.update(calls).set(meta).where(and(eq(calls.id, id), eq(calls.tenantId, ctx.tenantId))).returning()

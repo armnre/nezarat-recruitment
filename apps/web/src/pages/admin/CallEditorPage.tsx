@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Lock, Plus, Save, Trash2 } from 'lucide-react';
 import { ALLOWED_MIMES, callInputSchema, type CallInput } from '@nezarat/shared';
+import { DEGREE_LABELS, type DegreeKey } from '@nezarat/shared';
 import { api, ApiError } from '../../lib/api';
 import { cn, fa } from '../../lib/format';
 import type { AdminCall, OrgFaculty } from '../../lib/types';
@@ -13,13 +14,13 @@ import { toast } from '../../components/toast';
 const MIME_LABEL: Record<string, string> = { 'application/pdf': 'PDF', 'image/jpeg': 'JPG', 'image/png': 'PNG' };
 type Doc = CallInput['requiredDocuments'][number];
 type Crit = { title: string; category: string; maxScore: string; weight: string };
-type Form = { title: string; description: string; departmentId: string; opensAt: string | null; closesAt: string | null; capacity: string; interview: boolean; graduateReview: boolean; selectionReview: boolean; minReviewers: string; docs: Doc[]; criteria: Crit[] };
+type Form = { title: string; description: string; departmentId: string; programId: string; opensAt: string | null; closesAt: string | null; capacity: string; interview: boolean; graduateReview: boolean; selectionReview: boolean; minReviewers: string; docs: Doc[]; criteria: Crit[] };
 
-const empty: Form = { title: '', description: '', departmentId: '', opensAt: null, closesAt: null, capacity: '', interview: true, graduateReview: false, selectionReview: false, minReviewers: '2',
+const empty: Form = { title: '', description: '', departmentId: '', programId: '', opensAt: null, closesAt: null, capacity: '', interview: true, graduateReview: false, selectionReview: false, minReviewers: '2',
   docs: [{ key: 'cv', title: 'رزومه', mimeTypes: ['application/pdf'], maxSizeMb: 5, required: true }], criteria: [{ title: 'سوابق پژوهشی', category: '', maxScore: '40', weight: '1' }] };
 
 const toForm = (c: AdminCall): Form => ({
-  title: c.title, description: c.description, departmentId: c.departmentId ?? '', opensAt: c.opensAt.slice(0, 10), closesAt: c.closesAt.slice(0, 10),
+  title: c.title, description: c.description, departmentId: c.departmentId ?? '', programId: c.programId ?? '', opensAt: c.opensAt.slice(0, 10), closesAt: c.closesAt.slice(0, 10),
   capacity: c.capacity ? String(c.capacity) : '', interview: c.workflow.interview, graduateReview: !!c.workflow.graduateReview, selectionReview: !!c.workflow.selectionReview, minReviewers: String(c.workflow.minReviewers),
   docs: c.requiredDocuments.map((d) => ({ key: d.key, title: d.title, mimeTypes: d.mimeTypes as Doc['mimeTypes'], maxSizeMb: d.maxSizeMb, required: d.required })),
   criteria: c.criteria.map((x) => ({ title: x.title, category: x.category ?? '', maxScore: String(x.maxScore), weight: String(Number(x.weight)) })),
@@ -48,7 +49,7 @@ export default function CallEditorPage() {
   const submit = () => {
     if (!f.opensAt || !f.closesAt) return setErr('تاریخ شروع و پایان را وارد کنید');
     const parsed = callInputSchema.safeParse({
-      title: f.title, description: f.description, departmentId: f.departmentId || null,
+      title: f.title, description: f.description, departmentId: f.departmentId || null, programId: f.programId || null,
       opensAt: `${f.opensAt}T00:00:00+03:30`, closesAt: `${f.closesAt}T23:59:59+03:30`, capacity: f.capacity || null,
       workflow: { interview: f.interview, graduateReview: f.graduateReview, selectionReview: f.selectionReview, minReviewers: f.minReviewers }, requiredDocuments: f.docs,
       criteria: f.criteria.map((c) => ({ title: c.title, category: c.category || null, maxScore: c.maxScore, weight: c.weight })),
@@ -76,7 +77,8 @@ export default function CallEditorPage() {
         <Card><CardHeader><CardTitle>مشخصات</CardTitle></CardHeader><CardContent className="grid gap-4 md:grid-cols-2">
           <div className="md:col-span-2"><Field label="عنوان فراخوان"><Input value={f.title} onChange={(e) => set('title', e.target.value)} /></Field></div>
           <div className="md:col-span-2"><Field label="شرح و شرایط"><Textarea rows={5} value={f.description} onChange={(e) => set('description', e.target.value)} /></Field></div>
-          <Field label="گروه آموزشی"><Select value={f.departmentId} onChange={(e) => set('departmentId', e.target.value)}><option value="">— بدون گروه —</option>{(org.data ?? []).map((fc) => <optgroup key={fc.id} label={fc.name}>{fc.departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</optgroup>)}</Select></Field>
+          <Field label="گروه آموزشی"><Select value={f.departmentId} onChange={(e) => { set('departmentId', e.target.value); set('programId', ''); }}><option value="">— بدون گروه —</option>{(org.data ?? []).map((fc) => <optgroup key={fc.id} label={fc.name}>{fc.departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</optgroup>)}</Select></Field>
+          <Field label="رشته (اختیاری)" hint="رشتهٔ تخصصی که این فراخوان برای جذب عضو هیئت علمی در آن است"><Select value={f.programId} disabled={!f.departmentId} onChange={(e) => set('programId', e.target.value)}><option value="">— همهٔ رشته‌های گروه —</option>{(org.data ?? []).flatMap((fc) => fc.departments).find((d) => d.id === f.departmentId)?.programs.filter((p) => p.active).map((p) => <option key={p.id} value={p.id}>{p.name} — {DEGREE_LABELS[p.degree as DegreeKey] ?? p.degree}</option>)}</Select></Field>
           <Field label="ظرفیت (اختیاری)"><Input inputMode="numeric" dir="ltr" value={f.capacity} onChange={(e) => set('capacity', e.target.value)} /></Field>
           <Field label="تاریخ شروع"><JalaliDateInput value={f.opensAt} onChange={(v) => set('opensAt', v)} minYear={1403} /></Field>
           <Field label="تاریخ پایان"><JalaliDateInput value={f.closesAt} onChange={(v) => set('closesAt', v)} minYear={1403} /></Field>

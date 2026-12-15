@@ -6,7 +6,7 @@ import type { CommitteeService } from './service.js';
 
 const idParam = z.object({ id: z.string().uuid('شناسه نامعتبر است') });
 const STAFF = ['committee_member', 'committee_chair', 'university_admin'] as const;
-const VIEWERS = [...STAFF, 'graduate_studies', 'selection_core', 'supervisor'] as const;
+const VIEWERS = [...STAFF, 'graduate_studies', 'selection_core', 'supervisor', 'academic_deputy', 'recruitment_board', 'faculty_dean', 'department_head'] as const;
 
 export function committeeRoutes(app: FastifyInstance, { service }: { service: CommitteeService }) {
   app.get('/api/v1/committee/assignments', async (req) => service.myAssignments(tenantCtx(req, ...STAFF)));

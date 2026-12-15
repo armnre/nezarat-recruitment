@@ -51,7 +51,7 @@ function Home() {
   if (!me) return <Navigate to="/login" replace />;
   if (me.roles.includes('super_admin') || me.roles.includes('university_admin')) return <Navigate to="/admin" replace />;
   if (me.roles.includes('committee_member') || me.roles.includes('committee_chair')) return <Navigate to="/committee" replace />;
-  if (me.roles.some((r) => ['graduate_studies', 'selection_core', 'supervisor'].includes(r))) return <Navigate to="/review" replace />;
+  if (me.roles.some((r) => ['graduate_studies', 'selection_core', 'supervisor', 'academic_deputy', 'recruitment_board', 'faculty_dean', 'department_head'].includes(r))) return <Navigate to="/review" replace />;
   if (canManage(me.permissions)) return <Navigate to="/committee/queue" replace />;
   if (me.roles.includes('applicant')) return <Navigate to="/applicant" replace />;
   return <Navigate to="/login" replace />;
@@ -101,10 +101,11 @@ export default function App() {
         <Route path="templates" element={<TemplatesPage />} />
         <Route path="reports" element={<ReportsPage />} />
       </Route>
-      <Route path="/review" element={<RequireRole role={['graduate_studies', 'selection_core', 'supervisor']}><ReviewLayout /></RequireRole>}>
+      <Route path="/review" element={<RequireRole role={['graduate_studies', 'selection_core', 'supervisor', 'academic_deputy', 'recruitment_board', 'faculty_dean', 'department_head']}><ReviewLayout /></RequireRole>}>
         <Route index element={<ReviewQueuePage />} />
         <Route path="applications/:id" element={<DossierPage />} />
         <Route path="reports" element={<ReportsPage />} />
+        <Route path="structure" element={<OrgPage />} />
       </Route>
       <Route path="/platform" element={<RequireRole role="super_admin"><AdminLayout /></RequireRole>}>
         <Route index element={<TenantsPage />} />

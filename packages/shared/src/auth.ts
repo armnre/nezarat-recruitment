@@ -29,7 +29,8 @@ export const passwordLoginSchema = z.object({
 });
 
 export type RoleKey = 'applicant' | 'committee_member' | 'committee_chair' | 'university_admin' | 'super_admin'
-  | 'graduate_studies' | 'selection_core' | 'supervisor';
+  | 'graduate_studies' | 'selection_core' | 'supervisor'
+  | 'academic_deputy' | 'recruitment_board' | 'faculty_dean' | 'department_head';
 
 export interface MeResponse {
   id: string;

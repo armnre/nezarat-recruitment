@@ -34,7 +34,7 @@ export default function CallsPage() {
                       <h2 className="text-[15px] font-bold leading-7">{c.title}</h2>
                       {mine ? <StatusBadge status={mine.status} /> : left <= 7 ? <Badge tone={left <= 2 ? 'destructive' : 'warning'}>{left <= 0 ? 'آخرین روز' : `${fa(left)} روز مانده`}</Badge> : <Badge tone="success">باز</Badge>}
                     </div>
-                    {(c.facultyName || c.departmentName) && <p className="mb-2 flex items-center gap-1.5 text-sm text-muted-foreground"><Building2 className="h-4 w-4 shrink-0" />{[c.facultyName, c.departmentName].filter(Boolean).join(' · ')}</p>}
+                    {(c.facultyName || c.departmentName) && <p className="mb-2 flex items-center gap-1.5 text-sm text-muted-foreground"><Building2 className="h-4 w-4 shrink-0" />{[c.facultyName, c.departmentName, c.programName].filter(Boolean).join(' · ')}</p>}
                     <p className="line-clamp-2 text-sm leading-7 text-muted-foreground">{c.description}</p>
                     <div className="mt-4 flex flex-1 items-end"><div className="flex w-full items-center gap-4 border-t pt-3 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1.5"><CalendarClock className="h-4 w-4" />مهلت: {jDate(c.closesAt)}</span>

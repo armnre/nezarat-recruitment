@@ -39,7 +39,7 @@ export default function CallsAdminPage() {
               {!rows.length && <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">فراخوانی وجود ندارد</td></tr>}
               {rows.map((c) => (
                 <tr key={c.id} className="border-b last:border-0">
-                  <td className="px-4 py-3.5"><Link to={`/admin/calls/${c.id}`} className="font-medium hover:text-primary">{c.title}</Link>{c.departmentName && <div className="text-xs text-muted-foreground">{c.departmentName}</div>}</td>
+                  <td className="px-4 py-3.5"><Link to={`/admin/calls/${c.id}`} className="font-medium hover:text-primary">{c.title}</Link>{(c.departmentName || c.programName) && <div className="text-xs text-muted-foreground">{[c.departmentName, c.programName].filter(Boolean).join(' · ')}</div>}</td>
                   <td className="px-4 py-3.5 text-center text-xs text-muted-foreground">{jDate(c.opensAt)} تا {jDate(c.closesAt)}</td>
                   <td className="px-4 py-3.5 text-center">{fa(c.applications)}</td>
                   <td className="px-4 py-3.5 text-center">

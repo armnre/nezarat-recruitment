@@ -9,13 +9,14 @@ const STAGE_OWNERS: Partial<Record<ApplicationStatus, { role: string; title: str
   graduate_review: { role: 'graduate_studies', title: 'بررسی تحصیلات تکمیلی' },
   selection_review: { role: 'selection_core', title: 'بررسی هستهٔ گزینش' },
 };
-import { isNull, inArray } from 'drizzle-orm';
+import { isNull, inArray, ne } from 'drizzle-orm';
 import { requirePermission, scoped, type TenantContext } from '../../lib/tenant.js';
 import { AppError, Errors } from '../../lib/errors.js';
 import { audit } from '../../lib/audit.js';
 import { enqueue } from '../../lib/queue.js';
 import { assertApplicantCapacity } from '../../lib/subscription.js';
-import { canViewApplication } from '../../lib/access.js';
+import { canViewApplication, scopedDepartmentIds } from '../../lib/access.js';
+import { or } from 'drizzle-orm';
 
 const invalidTransition = () => new AppError(409, 'INVALID_TRANSITION', 'تغییر وضعیت درخواست‌شده مجاز نیست');
 const APPLICANT_MOVES: ApplicationStatus[] = ['submitted', 'withdrawn'];
@@ -24,8 +25,11 @@ export class ApplicationService {
   constructor(private db: Db) {}
 
   /** Applicants see their own; staff with applications.view_all see the whole tenant. */
-  list(ctx: TenantContext) {
+  async list(ctx: TenantContext) {
     const all = ctx.permissions.includes('applications.view_all');
+    const deptIds = all ? [] : await scopedDepartmentIds(this.db, ctx);
+    const mine = eq(applications.applicantId, ctx.userId);
+    const filter = all ? undefined : deptIds.length ? or(mine, and(inArray(calls.departmentId, deptIds), ne(applications.status, 'draft'))) : mine;
     return this.db.select({
       id: applications.id, callId: applications.callId, applicantId: applications.applicantId, status: applications.status,
       submittedAt: applications.submittedAt, finalScore: applications.finalScore, createdAt: applications.createdAt, updatedAt: applications.updatedAt,
@@ -33,7 +37,7 @@ export class ApplicationService {
     }).from(applications)
       .innerJoin(calls, eq(calls.id, applications.callId))
       .innerJoin(users, eq(users.id, applications.applicantId))
-      .where(scoped(ctx, applications, all ? undefined : eq(applications.applicantId, ctx.userId)))
+      .where(scoped(ctx, applications, filter))
       .orderBy(desc(applications.createdAt));
   }
 

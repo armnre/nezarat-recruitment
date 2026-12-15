@@ -61,6 +61,23 @@ export const departments = pgTable('departments', {
   id: id(), tenantId: tenantRef(), facultyId: uuid('faculty_id').notNull().references(() => faculties.id), name: text('name').notNull(), ...ts(), ...softDelete(),
 }, (t) => [index('departments_tenant').on(t.tenantId, t.facultyId)]);
 
+export const programs = pgTable('programs', {
+  id: id(), tenantId: tenantRef(), departmentId: uuid('department_id').notNull().references(() => departments.id),
+  name: text('name').notNull(), degree: text('degree').notNull(), sortOrder: integer('sort_order').notNull().default(0),
+  active: boolean('active').notNull().default(true), ...ts(), ...softDelete(),
+}, (t) => [index('programs_tenant_dept').on(t.tenantId, t.departmentId)]);
+export const orgUnits = pgTable('org_units', {
+  id: id(), tenantId: tenantRef(), parentId: uuid('parent_id'), name: text('name').notNull(), kind: text('kind').notNull().default('unit'),
+  facultyId: uuid('faculty_id').references(() => faculties.id), departmentId: uuid('department_id').references(() => departments.id),
+  sortOrder: integer('sort_order').notNull().default(0), ...ts(), ...softDelete(),
+}, (t) => [index('org_units_tenant_parent').on(t.tenantId, t.parentId)]);
+/** محدودهٔ نقش‌های سازمانی (رئیس دانشکده ← دانشکده، مدیر گروه ← گروه آموزشی). */
+export const staffScopes = pgTable('staff_scopes', {
+  id: id(), tenantId: tenantRef(), userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  roleKey: text('role_key').notNull(), facultyId: uuid('faculty_id').references(() => faculties.id),
+  departmentId: uuid('department_id').references(() => departments.id), ...ts(),
+}, (t) => [index('staff_scopes_user').on(t.tenantId, t.userId)]);
+
 export const applicantProfiles = pgTable('applicant_profiles', {
   id: id(), tenantId: tenantRef(), userId: uuid('user_id').notNull().unique().references(() => users.id),
   nationalCode: text('national_code'), firstName: text('first_name'), lastName: text('last_name'), fatherName: text('father_name'),
@@ -99,6 +116,7 @@ export const patents = pgTable('patents', {
 
 export const calls = pgTable('calls', {
   id: id(), tenantId: tenantRef(), departmentId: uuid('department_id').references(() => departments.id),
+  programId: uuid('program_id').references(() => programs.id),
   title: text('title').notNull(), description: text('description').notNull().default(''),
   opensAt: timestamp('opens_at', { withTimezone: true }).notNull(), closesAt: timestamp('closes_at', { withTimezone: true }).notNull(),
   status: callStatus('status').notNull().default('draft'), capacity: integer('capacity'),

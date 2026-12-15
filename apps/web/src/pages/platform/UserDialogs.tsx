@@ -15,6 +15,8 @@ export const TENANT_ROLES = [
   { key: 'graduate_studies', label: 'تحصیلات تکمیلی', hint: 'بررسی سوابق تحصیلی و تأیید مرحلهٔ تحصیلات تکمیلی' },
   { key: 'selection_core', label: 'هستهٔ گزینش', hint: 'بررسی صلاحیت عمومی و تأیید نهایی گزینش' },
   { key: 'supervisor', label: 'ناظر', hint: 'مشاهدهٔ همهٔ پرونده‌ها و گزارش‌ها بدون امکان تغییر' },
+  { key: 'academic_deputy', label: 'معاون آموزشی و تحصیلات تکمیلی', hint: 'مشاهدهٔ همهٔ پرونده‌ها، تأیید مرحلهٔ تحصیلات تکمیلی و گزارش‌ها' },
+  { key: 'recruitment_board', label: 'هیئت اجرایی جذب', hint: 'مشاهدهٔ همهٔ پرونده‌ها، تأیید مرحلهٔ گزینش و گزارش‌ها' },
 ] as const;
 
 function RolePicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {

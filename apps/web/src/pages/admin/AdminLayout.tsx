@@ -11,7 +11,7 @@ const universityNav: NavItem[] = [
   { to: '/admin/committee', label: 'مدیریت داوری', icon: ClipboardList },
   { to: '/admin/appeals', label: 'اعتراض‌ها', icon: Scale },
   { to: '/admin/members', label: 'اعضای کمیته', icon: Users },
-  { to: '/admin/org', label: 'ساختار سازمانی', icon: Building2 },
+  { to: '/admin/org', label: 'ساختار دانشگاه و رشته‌ها', icon: Building2 },
   { to: '/admin/roles', label: 'نقش‌ها و دسترسی‌ها', icon: ShieldCheck },
   { to: '/admin/templates', label: 'قالب پیام‌ها', icon: MessageSquareText },
   { to: '/admin/reports', label: 'گزارش و رویدادها', icon: BarChart3 },

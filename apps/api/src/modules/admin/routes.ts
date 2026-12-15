@@ -7,7 +7,7 @@ import type { AdminService } from './service.js';
 const idParam = z.object({ id: z.string().uuid('شناسه نامعتبر است') });
 const A = 'university_admin' as const;
 /** نقش‌های نظارتی/مرحله‌ای که به آمار، فهرست فراخوان‌ها، گزارش و رویدادنگار دسترسی خواندنی دارند (مجوز دقیق در لایهٔ سرویس). */
-const VIEW = [A, 'supervisor', 'graduate_studies', 'selection_core'] as const;
+const VIEW = [A, 'supervisor', 'graduate_studies', 'selection_core', 'academic_deputy', 'recruitment_board', 'faculty_dean', 'department_head'] as const;
 
 export function adminRoutes(app: FastifyInstance, { service }: { service: AdminService }) {
   app.get('/api/v1/admin/roles', async (req) => service.rolesOverview(tenantCtx(req, A)));
@@ -23,7 +23,6 @@ export function adminRoutes(app: FastifyInstance, { service }: { service: AdminS
   });
   app.delete('/api/v1/admin/calls/:id', async (req) => { await service.deleteCall(tenantCtx(req, A), idParam.parse(req.params).id); return { ok: true }; });
 
-  app.get('/api/v1/org', async (req) => service.org(tenantCtx(req)));
   app.post('/api/v1/admin/org', async (req) => { const b = orgInputSchema.parse(req.body); return service.addOrg(tenantCtx(req, A), b.name, b.facultyId); });
   const kindParam = z.object({ kind: z.enum(['faculty', 'department']), id: z.string().uuid() });
   app.put('/api/v1/admin/org/:kind/:id', async (req) => {

@@ -4,7 +4,7 @@ export type Me = MeResponse;
 
 export type PublicCall = {
   id: string; title: string; description: string; opensAt: string; closesAt: string; capacity: number | null;
-  status: string; departmentName: string | null; facultyName: string | null;
+  status: string; departmentName: string | null; facultyName: string | null; programName?: string | null; programDegree?: string | null;
 };
 export type RequiredDoc = { id: string; key: string; title: string; mimeTypes: string[]; maxSizeMb: number; required: boolean };
 export type Criterion = { id: string; title: string; category: string | null; maxScore: number; weight: string };
@@ -56,12 +56,16 @@ export type AdminStats = {
   applicants?: number; daily?: { day: string; count: number }[];
   topCalls?: { id: string; title: string; status: 'draft' | 'published' | 'closed'; closesAt: string; applications: number }[];
 };
-export type AdminCallRow = { id: string; title: string; status: 'draft' | 'published' | 'closed'; opensAt: string; closesAt: string; capacity: number | null; departmentName: string | null; applications: number };
+export type AdminCallRow = { id: string; title: string; status: 'draft' | 'published' | 'closed'; opensAt: string; closesAt: string; capacity: number | null; departmentName: string | null; programName?: string | null; programDegree?: string | null; applications: number };
 export type AdminCall = {
-  id: string; title: string; description: string; departmentId: string | null; opensAt: string; closesAt: string; capacity: number | null;
+  id: string; title: string; description: string; departmentId: string | null; programId?: string | null; opensAt: string; closesAt: string; capacity: number | null;
   status: 'draft' | 'published' | 'closed'; workflow: { interview: boolean; minReviewers: number; graduateReview?: boolean; selectionReview?: boolean }; structureLocked: boolean;
   requiredDocuments: RequiredDoc[]; criteria: Criterion[];
 };
-export type OrgFaculty = { id: string; name: string; departments: { id: string; name: string }[] };
+export type OrgHead = { userId: string; fullName: string; mobile: string | null } | null;
+export type OrgProgram = { id: string; name: string; degree: string; active: boolean };
+export type OrgDepartment = { id: string; name: string; head: OrgHead; programs: OrgProgram[] };
+export type OrgFaculty = { id: string; name: string; head: OrgHead; departments: OrgDepartment[] };
+export type OrgUnit = { id: string; parentId: string | null; name: string; kind: string; facultyId: string | null; departmentId: string | null; sortOrder: number };
 export type AdminMember = { id: string; userId: string; fullName: string; mobile: string | null; specialization: string | null; facultyId: string | null; active: boolean; isChair: boolean; openCount: number; doneCount: number };
 export type AuditRow = { id: string; action: string; entity: string; entityId: string | null; before: unknown; after: unknown; ip: string | null; createdAt: string; actor: string | null; actorMobile: string | null };

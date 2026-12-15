@@ -3,6 +3,8 @@ import { appealRoutes } from './modules/appeals/routes.js';
 import { AppealService } from './modules/appeals/service.js';
 import { AdminService } from './modules/admin/service.js';
 import { adminRoutes } from './modules/admin/routes.js';
+import { OrgService } from './modules/org/service.js';
+import { orgRoutes } from './modules/org/routes.js';
 import Fastify from 'fastify';
 import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
@@ -74,6 +76,7 @@ export async function buildApp(cfg: Config, db: Db, opts: { logger?: boolean } =
   appealRoutes(app, { service: new AppealService(db, applications) });
   profileRoutes(app, { service: profiles });
   committeeRoutes(app, { service: new CommitteeService(db, applications, profiles) });
+  orgRoutes(app, { service: new OrgService(db) });
   adminRoutes(app, { service: new AdminService(db) });
   callRoutes(app, { service: new CallsService(db) });
   platformRoutes(app, { service: new PlatformService(db) });

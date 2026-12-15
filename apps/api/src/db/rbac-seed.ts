@@ -11,6 +11,10 @@ export const ROLES = {
   graduate_studies: 'تحصیلات تکمیلی',
   selection_core: 'هستهٔ گزینش',
   supervisor: 'ناظر',
+  academic_deputy: 'معاون آموزشی و تحصیلات تکمیلی',
+  recruitment_board: 'هیئت اجرایی جذب',
+  faculty_dean: 'رئیس دانشکده',
+  department_head: 'مدیر گروه آموزشی',
 } as const;
 
 export const PERMISSIONS: Record<string, string> = {
@@ -31,6 +35,7 @@ export const PERMISSIONS: Record<string, string> = {
   'stage.selection': 'تأیید مرحلهٔ هستهٔ گزینش',
   'audit.view': 'مشاهدهٔ رویدادنگار و نظارت',
   'appeals.manage': 'رسیدگی به اعتراض متقاضیان',
+  'applications.view_scoped': 'مشاهدهٔ پرونده‌های دانشکده/گروه خود',
 };
 
 const MATRIX: Record<keyof typeof ROLES, string[]> = {
@@ -41,8 +46,12 @@ const MATRIX: Record<keyof typeof ROLES, string[]> = {
   graduate_studies: ['applications.view_all', 'stage.graduate'],
   selection_core: ['applications.view_all', 'stage.selection'],
   supervisor: ['applications.view_all', 'reports.export', 'audit.view'],
+  academic_deputy: ['applications.view_all', 'stage.graduate', 'reports.export', 'audit.view'],
+  recruitment_board: ['applications.view_all', 'stage.selection', 'reports.export', 'audit.view'],
+  faculty_dean: ['applications.view_scoped'],
+  department_head: ['applications.view_scoped'],
   // مدیر ارشد = مدیر پلتفرم + همهٔ اختیارات مدیر دانشگاه
-  super_admin: Object.keys(PERMISSIONS).filter((p) => p !== 'profile.own' && p !== 'applications.own'),
+  super_admin: Object.keys(PERMISSIONS).filter((p) => p !== 'profile.own' && p !== 'applications.own' && p !== 'applications.view_scoped'),
 };
 
 export const ROLE_PERMISSIONS = MATRIX;

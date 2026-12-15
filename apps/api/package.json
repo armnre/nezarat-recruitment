@@ -16,6 +16,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node dist/cli/migrate.js",
     "seed:admin": "node dist/cli/seed-admin.js",
+    "seed:org": "node dist/cli/seed-org.js",
     "test": "vitest run"
   },
   "dependencies": {

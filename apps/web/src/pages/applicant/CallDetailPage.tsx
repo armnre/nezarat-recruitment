@@ -30,7 +30,7 @@ export default function CallDetailPage() {
 
   return (
     <>
-      <PageTitle back={{ to: '/applicant/calls', label: 'فراخوان‌ها' }} title={c.title} sub={[c.facultyName, c.departmentName].filter(Boolean).join(' · ') || undefined}
+      <PageTitle back={{ to: '/applicant/calls', label: 'فراخوان‌ها' }} title={c.title} sub={[c.facultyName, c.departmentName, c.programName].filter(Boolean).join(' · ') || undefined}
         action={mine ? <LinkButton to={`/applicant/applications/${mine.id}`}>مشاهدهٔ درخواست من</LinkButton>
           : <Button size="lg" loading={apply.isPending} disabled={closed || !profileDone} onClick={() => apply.mutate()}><Send className="h-4 w-4" />ثبت درخواست</Button>} />
       {!mine && !closed && profile.data && !profileDone && (
